@@ -22,6 +22,7 @@ def sample_next(logits, temperature=1.0, top_k=0, top_p=1.0,
         probs = sorted_logits.softmax(dim=-1)
         # 去掉「在它之前的累计概率已经 ≥ p」的 token：保留最小集合，且至少留 1 个
         remove = probs.cumsum(dim=-1) - probs >= top_p
+        remove[:, 0] = False                                    # top_p = 0 时也保留最大的一个
         sorted_logits = sorted_logits.masked_fill(remove, float("-inf"))
         logits = torch.full_like(logits, float("-inf")).scatter(1, sorted_idx, sorted_logits)
 

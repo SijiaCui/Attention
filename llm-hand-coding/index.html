@@ -81,7 +81,7 @@ button{font:inherit;color:inherit}
 </div>
 <div class="stats">
 <div class="stat"><b>35</b><span>道题 · 9 类</span></div>
-<div class="stat"><b>1218</b><span>行代码</span></div>
+<div class="stat"><b>1223</b><span>行代码</span></div>
 <div class="stat"><b><span id="ndone">0</span>/35</b><span>已掌握</span></div>
 </div>
 </div>
@@ -693,7 +693,7 @@ code .b{color:var(--blue);opacity:.8}
 
 <span class="k">def</span> <span class="f">sigmoid</span>(x):
     <span class="c"># 稳定写法：exp 的参数始终 ≤ 0，正负两侧都不会溢出</span>
-    e = torch.exp(-x.<span class="b">abs</span>())
+    e = torch.exp(-torch.where(x &gt;= <span class="n">0</span>, x, -x))     <span class="c"># 即 e^{-|x|}；abs() 在 0 处梯度为 0，会算错</span>
     <span class="k">return</span> torch.where(x &gt;= <span class="n">0</span>, <span class="n">1</span> / (<span class="n">1</span> + e), e / (<span class="n">1</span> + e))
 
 
@@ -1151,7 +1151,7 @@ code .b{color:var(--blue);opacity:.8}
         loss = (<span class="n">1</span> - label_smoothing) * nll + label_smoothing * smooth
     <span class="k">else</span>:
         loss = nll
-    loss = loss * valid
+    loss = loss.masked_fill(~valid, <span class="n">0.0</span>)           <span class="c"># 不用乘法：忽略位置若是 inf，inf × 0 = NaN</span>
     <span class="k">if</span> reduction == <span class="s">&quot;none&quot;</span>:
         <span class="k">return</span> loss
     <span class="k">if</span> reduction == <span class="s">&quot;sum&quot;</span>:
@@ -1170,21 +1170,24 @@ code .b{color:var(--blue);opacity:.8}
 <p class="lede">带 logits 的稳定 BCE，以及用 (1 − p_t)^γ 降低易分样本权重的 Focal Loss。多标签分类、类别极不平衡时常用。</p>
 <div class="pts"><h4>考点与易错</h4><ul><li>稳定写法：max(x, 0) − x·y + log(1 + e^(−|x|))，避免 exp 溢出。</li><li>p_t 是模型分给真实类别的概率；γ = 0 时 Focal 退化为 α 加权的 BCE。</li><li>α 平衡正负样本数量，γ 平衡难易样本；RetinaNet 默认 α = 0.25、γ = 2。</li></ul></div>
 <p class="facts"><span><b>复杂度</b>O(N)</span><span><b>已验证</b>与 F.binary_cross_entropy_with_logits、torchvision 的 sigmoid_focal_loss 公式对拍；γ=0 的多分类版 = CE</span></p>
-<div class="cb"><div class="cbar"><span class="fn">bce-focal.py</span><span>26 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<div class="cb"><div class="cbar"><span class="fn">bce-focal.py</span><span>29 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
 <pre><code><span class="k">import</span> torch
 <span class="k">import</span> torch.nn.functional <span class="k">as</span> F
 
 
 <span class="k">def</span> <span class="f">bce_with_logits</span>(logits, targets):
     <span class="c"># 稳定写法：max(x, 0) - x·y + log(1 + e^{-|x|})，对 x 很大或很小都不会溢出</span>
-    loss = logits.clamp(<span class="b">min</span>=<span class="n">0</span>) - logits * targets + torch.log1p(torch.exp(-logits.<span class="b">abs</span>()))
+    <span class="c"># |x| 用 where 求：abs()、clamp() 在 x = 0 处梯度为 0，会让 x = 0 处的梯度算错</span>
+    ax = torch.where(logits &gt;= <span class="n">0</span>, logits, -logits)
+    loss = (logits + ax) / <span class="n">2</span> - logits * targets + torch.log1p(torch.exp(-ax))   <span class="c"># max(x,0)=(x+|x|)/2</span>
     <span class="k">return</span> loss.mean()
 
 
 <span class="k">def</span> <span class="f">focal_loss</span>(logits, targets, alpha=<span class="n">0.25</span>, gamma=<span class="n">2.0</span>):
     <span class="c">&quot;&quot;&quot;二分类 / 多标签 focal loss（RetinaNet）。targets ∈ {0, 1}，与 logits 同形状&quot;&quot;&quot;</span>
     p = torch.sigmoid(logits)
-    ce = logits.clamp(<span class="b">min</span>=<span class="n">0</span>) - logits * targets + torch.log1p(torch.exp(-logits.<span class="b">abs</span>()))
+    ax = torch.where(logits &gt;= <span class="n">0</span>, logits, -logits)              <span class="c"># |x|，同上</span>
+    ce = (logits + ax) / <span class="n">2</span> - logits * targets + torch.log1p(torch.exp(-ax))
     p_t = p * targets + (<span class="n">1</span> - p) * (<span class="n">1</span> - targets)                 <span class="c"># 分给真实类别的概率</span>
     alpha_t = alpha * targets + (<span class="n">1</span> - alpha) * (<span class="n">1</span> - targets)
     <span class="k">return</span> (alpha_t * (<span class="n">1</span> - p_t) ** gamma * ce).mean()           <span class="c"># 易分样本 p_t→1，权重→0</span>
@@ -1197,7 +1200,7 @@ code .b{color:var(--blue);opacity:.8}
     <span class="k">if</span> alpha <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
         loss = alpha[target] * loss
     <span class="k">return</span> loss.mean()</code></pre>
-<div class="cover">先自己写一遍（26 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="cover">先自己写一遍（29 行），再 <button class="see" type="button">看答案</button></div></div>
 <div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么用 BCEWithLogits 而不是 sigmoid + BCE？</summary><p>合在一起才能用 log-sum-exp 技巧，logits 很大或很小时不会出现 log(0)。</p></details><details><summary>Focal 中 α = 0.25 为什么给正样本更小的权重？</summary><p>γ 已经大幅压低了大量简单负样本的损失，正样本反而相对占优，所以 α 要往回调。论文中 α 和 γ 是一起调出来的。</p></details><details><summary>多标签分类为什么用 BCE 而不是 softmax CE？</summary><p>标签之间不互斥，每个标签独立做一次二分类。</p></details></div>
 </article>
 <article class="card" id="kl" data-cat="loss" data-freq="中频">
@@ -1389,7 +1392,7 @@ code .b{color:var(--blue);opacity:.8}
 <p class="lede">生成下一个 token 的标准流程：重复惩罚 → 温度 → top-k → top-p → 按概率采样。</p>
 <div class="pts"><h4>考点与易错</h4><ul><li>temperature = 0 时直接 argmax（贪心）。</li><li>top-p 保留累计概率达到 p 的最小集合：去掉「在它之前累计已经 ≥ p」的 token，保证至少留一个。</li><li>在排序后的空间里做完 mask，要用 scatter 还原回原始顺序。</li><li>重复惩罚：正的 logit 除以 penalty，负的乘以 penalty。</li></ul></div>
 <p class="facts"><span><b>复杂度</b>top-p 需要排序 O(V log V)</span><span><b>已验证</b>top-k=1、极小 top-p 等价贪心；top-p 边界集合正确；重复惩罚后的采样频率</span></p>
-<div class="cb"><div class="cbar"><span class="fn">sampling.py</span><span>28 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<div class="cb"><div class="cbar"><span class="fn">sampling.py</span><span>29 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
 <pre><code><span class="k">import</span> torch
 
 
@@ -1414,11 +1417,12 @@ code .b{color:var(--blue);opacity:.8}
         probs = sorted_logits.softmax(dim=-<span class="n">1</span>)
         <span class="c"># 去掉「在它之前的累计概率已经 ≥ p」的 token：保留最小集合，且至少留 1 个</span>
         remove = probs.cumsum(dim=-<span class="n">1</span>) - probs &gt;= top_p
+        remove[:, <span class="n">0</span>] = <span class="k">False</span>                                    <span class="c"># top_p = 0 时也保留最大的一个</span>
         sorted_logits = sorted_logits.masked_fill(remove, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
         logits = torch.full_like(logits, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>)).scatter(<span class="n">1</span>, sorted_idx, sorted_logits)
 
     <span class="k">return</span> torch.multinomial(logits.softmax(dim=-<span class="n">1</span>), num_samples=<span class="n">1</span>).squeeze(-<span class="n">1</span>)</code></pre>
-<div class="cover">先自己写一遍（28 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="cover">先自己写一遍（29 行），再 <button class="see" type="button">看答案</button></div></div>
 <div class="qa"><h4>面试追问 · 3</h4><details><summary>top-k 和 top-p 的区别？</summary><p>top-k 固定保留 k 个，分布平坦时可能截掉合理候选，分布尖锐时又会混进低质量 token；top-p 根据分布形状自适应决定候选个数。</p></details><details><summary>min-p 是什么？</summary><p>只保留概率 ≥ min_p × 最大概率的 token，阈值随模型置信度变化，高温采样时比 top-p 更稳。</p></details><details><summary>为什么贪心解码容易重复？</summary><p>模型对已出现的模式会给出更高概率，形成自我强化；beam search 更明显。可以用采样、重复惩罚或 no_repeat_ngram。</p></details></div>
 </article>
 <article class="card" id="beam-search" data-cat="decode" data-freq="中频">
@@ -1504,7 +1508,7 @@ code .b{color:var(--blue);opacity:.8}
 <p class="lede">一阶矩 + 二阶矩 + 偏差修正，再把权重衰减从梯度里拿出来直接作用在参数上。大模型训练的默认优化器。</p>
 <div class="pts"><h4>考点与易错</h4><ul><li>m、v 都要做偏差修正：除以 1 − β^t，t 从 1 开始。</li><li>AdamW：p ← p − lr·wd·p，不经过自适应缩放；Adam 的 L2 正则会被 √v 缩放而效果打折。</li><li>eps 加在 √v̂ 外面。</li><li>每个参数要存 m、v 两份状态，混合精度下还有一份 fp32 主权重。</li></ul></div>
 <p class="facts"><span><b>复杂度</b>优化器状态 2 × 参数量（fp32 时每参数 8 字节）</span><span><b>已验证</b>与 torch.optim.AdamW 连续 20 步对拍</span></p>
-<div class="cb"><div class="cbar"><span class="fn">adamw.py</span><span>32 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<div class="cb"><div class="cbar"><span class="fn">adamw.py</span><span>33 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
 <pre><code><span class="k">import</span> torch
 
 
@@ -1512,23 +1516,24 @@ code .b{color:var(--blue);opacity:.8}
     <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, params, lr=<span class="n">1e-3</span>, betas=(<span class="n">0.9</span>, <span class="n">0.999</span>), eps=<span class="n">1e-8</span>, weight_decay=<span class="n">0.01</span>):
         <span class="b">self</span>.params = [p <span class="k">for</span> p <span class="k">in</span> params <span class="k">if</span> p.requires_grad]
         <span class="b">self</span>.lr, <span class="b">self</span>.betas, <span class="b">self</span>.eps, <span class="b">self</span>.wd = lr, betas, eps, weight_decay
-        <span class="b">self</span>.t = <span class="n">0</span>
+        <span class="b">self</span>.t = [<span class="n">0</span>] * <span class="b">len</span>(<span class="b">self</span>.params)                       <span class="c"># 每个参数各自的步数（同 PyTorch）</span>
         <span class="b">self</span>.m = [torch.zeros_like(p) <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.params]     <span class="c"># 一阶矩（动量）</span>
         <span class="b">self</span>.v = [torch.zeros_like(p) <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.params]     <span class="c"># 二阶矩</span>
 
     <span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
     <span class="k">def</span> <span class="f">step</span>(<span class="b">self</span>):
-        <span class="b">self</span>.t += <span class="n">1</span>
         b1, b2 = <span class="b">self</span>.betas
-        <span class="k">for</span> p, m, v <span class="k">in</span> <span class="b">zip</span>(<span class="b">self</span>.params, <span class="b">self</span>.m, <span class="b">self</span>.v):
+        <span class="k">for</span> i, (p, m, v) <span class="k">in</span> <span class="b">enumerate</span>(<span class="b">zip</span>(<span class="b">self</span>.params, <span class="b">self</span>.m, <span class="b">self</span>.v)):
             <span class="k">if</span> p.grad <span class="k">is</span> <span class="k">None</span>:
-                <span class="k">continue</span>
+                <span class="k">continue</span>                           <span class="c"># 没有梯度的参数不更新，步数也不加</span>
+            <span class="b">self</span>.t[i] += <span class="n">1</span>
+            t = <span class="b">self</span>.t[i]
             g = p.grad
             p.mul_(<span class="n">1</span> - <span class="b">self</span>.lr * <span class="b">self</span>.wd)          <span class="c"># 解耦权重衰减：直接作用在参数上，不进梯度</span>
             m.mul_(b1).add_(g, alpha=<span class="n">1</span> - b1)       <span class="c"># m = β1·m + (1-β1)·g</span>
             v.mul_(b2).addcmul_(g, g, value=<span class="n">1</span> - b2)   <span class="c"># v = β2·v + (1-β2)·g²</span>
-            m_hat = m / (<span class="n">1</span> - b1 ** <span class="b">self</span>.t)         <span class="c"># 偏差修正</span>
-            v_hat = v / (<span class="n">1</span> - b2 ** <span class="b">self</span>.t)
+            m_hat = m / (<span class="n">1</span> - b1 ** t)              <span class="c"># 偏差修正</span>
+            v_hat = v / (<span class="n">1</span> - b2 ** t)
             p.addcdiv_(m_hat, v_hat.sqrt() + <span class="b">self</span>.eps, value=-<span class="b">self</span>.lr)
 
     <span class="k">def</span> <span class="f">zero_grad</span>(<span class="b">self</span>):
@@ -1537,7 +1542,7 @@ code .b{color:var(--blue);opacity:.8}
 
 
 <span class="c"># Adam（L2 正则）的区别只在一行：g = p.grad + wd * p，而不是 p.mul_(1 - lr * wd)</span></code></pre>
-<div class="cover">先自己写一遍（32 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="cover">先自己写一遍（33 行），再 <button class="see" type="button">看答案</button></div></div>
 <div class="qa"><h4>面试追问 · 4</h4><details><summary>Adam 和 AdamW 的区别？</summary><p>Adam 把 wd·θ 加进梯度，被 1/√v 缩放后，梯度大的参数衰减反而小；AdamW 把衰减解耦出来，所有参数按同一比例衰减，泛化更好。</p></details><details><summary>为什么需要偏差修正？</summary><p>m、v 初始为 0，训练初期会偏向 0；除以 1 − β^t 后得到无偏估计，否则初期的步长会异常。</p></details><details><summary>混合精度训练 7B 模型，权重、梯度和优化器状态共要多少显存？</summary><p>按 ZeRO 论文的估算，每个参数需要 fp16 权重 2 + fp16 梯度 2 + fp32 主权重、m、v 共 12，合计 16 字节，7B 约 112GB，还不含激活。</p></details><details><summary>哪些参数不做 weight decay？</summary><p>一般 bias、LayerNorm / RMSNorm 的权重和 embedding 不做衰减。</p></details></div>
 </article>
 <article class="card" id="lr-schedule" data-cat="train" data-freq="中频">

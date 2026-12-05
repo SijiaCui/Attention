@@ -16,7 +16,7 @@ def log_softmax(x, dim=-1):
 
 def sigmoid(x):
     # 稳定写法：exp 的参数始终 ≤ 0，正负两侧都不会溢出
-    e = torch.exp(-x.abs())
+    e = torch.exp(-torch.where(x >= 0, x, -x))     # 即 e^{-|x|}；abs() 在 0 处梯度为 0，会算错
     return torch.where(x >= 0, 1 / (1 + e), e / (1 + e))
 
 

@@ -14,7 +14,7 @@ def cross_entropy(logits, target, ignore_index=-100, label_smoothing=0.0, reduct
         loss = (1 - label_smoothing) * nll + label_smoothing * smooth
     else:
         loss = nll
-    loss = loss * valid
+    loss = loss.masked_fill(~valid, 0.0)           # 不用乘法：忽略位置若是 inf，inf × 0 = NaN
     if reduction == "none":
         return loss
     if reduction == "sum":
