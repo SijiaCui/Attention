@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大模型手撕题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+SC:wght@600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE  everyday study reference: dense, ordered, calm
+   IDEA   an interview workbook whose answer key you can cover, laid along the path of one LLM
+   PICTURE the model drawn as a route map, tokenizer to alignment; each station links to its problems and fills in as you master them
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 band, cool grey; night #0d0e18
+   TYPE   Noto Serif SC / Spectral display, Inter + system CJK text, JetBrains Mono code
+   LAYOUT laptop: blue band with title, figures and horizontal route, then sticky tools, side nav and cards; phone: route turns vertical, nav becomes a scroll row */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b6074,#9da1b7);--rule:light-dark(#e1e3ec,#262a3f);--blue:light-dark(#1d2bd8,#929cff);--band:light-dark(#1d2bd8,#151c84);--soft:light-dark(#eceefe,#191c38);--code:light-dark(#f6f7fb,#12142a);--st:light-dark(#a1260d,#ffa088);--cm:light-dark(#6a6f84,#8c91aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) clamp(24px,3vw,40px)}
+.head{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between}
+.top h1{font:700 clamp(36px,5vw,52px)/1.05 "Noto Serif SC","Songti SC",serif;letter-spacing:-.02em;margin:0}
+.sub{margin:14px 0 0;max-width:38em;color:#e3e6ff}
+.stats{display:flex;gap:clamp(20px,3vw,40px);flex-wrap:wrap}
+.stat b{display:block;font:600 clamp(30px,3.6vw,42px)/1 Spectral,serif;white-space:nowrap}
+.stat>span{font-size:14px;color:#d3d8ff}
+.hint{margin:28px 0 0;font-size:14px;color:#d3d8ff}
+.route{display:grid;grid-template-columns:.75fr 1fr 3.3fr .95fr 2.3fr;margin-top:30px}
+.stn,.fork .g{position:relative}
+.stn{padding:30px 12px 0 0}
+.stn::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(255,255,255,.6)}
+.stn::after,.fork .g::after{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:var(--band);border:2px solid #fff}
+.route h3{font:600 15px/1.25 Inter,"PingFang SC","Noto Sans SC",sans-serif;margin:0 0 10px;color:#fff}
+.pills{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pills a{color:#fff;text-decoration:none;font-size:14px;line-height:1.2;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);white-space:nowrap;transition:background .15s,color .15s}
+.pills a:hover{background:rgba(255,255,255,.25)}
+.pills a.done{background:#fff;color:var(--band);border-color:#fff}
+.pills a.done::before{content:"✓ "}
+.block{position:relative;align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-18px;padding:18px 0 16px 14px;outline:1.5px dashed rgba(255,255,255,.65);border-radius:14px}
+.block::before{content:"";position:absolute;left:0;width:14px;top:27px;height:2px;background:rgba(255,255,255,.6)}
+.tag{position:absolute;right:14px;top:-11px;padding:0 8px;background:var(--band);font-size:13px;color:#e3e6ff;white-space:nowrap}
+.fork{position:relative;padding-left:0}
+.fork::before{content:"";position:absolute;left:6px;top:9px;bottom:30px;width:2px;background:rgba(255,255,255,.6)}
+.fork .g{padding:0 0 14px 26px}
+.fork .g::after{top:3px}
+.fork .g:first-child::before{content:"";position:absolute;left:0;top:9px;width:6px;height:2px;background:rgba(255,255,255,.6)}
+.fork .pills{flex-direction:row;flex-wrap:wrap}
+@media (max-width:899px){
+.route{grid-template-columns:minmax(0,1fr);margin-top:26px}
+.stn,.fork .g{padding:0 0 18px 30px}
+.stn::before,.fork .g::before{content:"";position:absolute;left:6px;right:auto;top:0;bottom:0;width:2px;height:auto;background:rgba(255,255,255,.6)}
+.fork .g:first-child::before{left:6px;width:2px;top:0;bottom:0;height:auto}
+.fork .g:last-child::before{bottom:auto;height:10px}
+.fork::before{display:none}
+.route h3{margin-bottom:8px}
+.pills{flex-direction:row;flex-wrap:wrap}
+.block{grid-template-columns:minmax(0,1fr);margin:8px 0 22px;padding:16px 0 0;outline-offset:6px}
+.block::before{left:6px;top:-8px;width:2px;height:24px}
+.block .stn:last-child{padding-bottom:16px}
+.block .stn:last-child::before{bottom:-30px}
+.tag{top:-17px;right:8px}
+}
+</style>
+<header class="top">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>大模型手撕题</h1>
+<p class="sub">%TOTAL% 道 LLM / NLP 算法岗面试常考的手写代码题，按一个大模型从分词到对齐的顺序排好。每段 PyTorch 实现都和官方算子或暴力解对拍过，复制就能运行。</p>
+</div>
+<div class="stats">
+<div class="stat"><b>%TOTAL%</b><span>道题 · %NCAT% 类</span></div>
+<div class="stat"><b>%LINES%</b><span>行代码</span></div>
+<div class="stat"><b><span id="ndone">0</span>/%TOTAL%</b><span>已掌握</span></div>
+</div>
+</div>
+<div class="route" aria-label="按模型结构排列的题目路线">%ROUTE%</div>
+<p class="hint">点任意一站跳到对应题目。标记为已掌握的题会在路线上变成白色。</p>
+</div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+#q{flex:1 1 240px;height:44px;font-size:16px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q::placeholder{color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button,.btn{min-height:44px;padding:0 14px;border:0;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.seg em{font-style:normal;opacity:.75;margin-left:4px}
+.btn{border:1px solid var(--rule);border-radius:10px}
+.btn:hover,.seg button:hover{background:var(--soft)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[aria-pressed=true]:hover{background:var(--blue)}
+@media (min-width:900px){.tools{position:sticky;top:0;z-index:5}html{scroll-padding-top:86px}}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="搜索题目、考点或代码，例如 mask、KV、logsumexp" aria-label="搜索题目" autocomplete="off">
+<div class="seg" role="group" aria-label="筛选">
+<button type="button" data-f="all" aria-pressed="true">全部<em>%TOTAL%</em></button>
+<button type="button" data-f="hi" aria-pressed="false">高频<em>%HI%</em></button>
+<button type="button" data-f="adv" aria-pressed="false">进阶<em>%ADV%</em></button>
+<button type="button" data-f="todo" aria-pressed="false">未掌握<em id="nleft">%TOTAL%</em></button>
+</div>
+<button class="btn" id="practice" type="button" aria-pressed="false">练习模式</button>
+<button class="btn" id="rand" type="button">随机抽一题</button>
+</div></div>
+
+<style>
+.main{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:36px max(5vw,16px) 72px;box-sizing:content-box}
+.side{position:sticky;top:100px;align-self:start}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:0 -10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.side a:hover{background:var(--soft)}
+.side em{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.side p{font-size:13px;color:var(--mute);margin:18px 0 0}
+@media (max-width:999px){.main{grid-template-columns:minmax(0,1fr);gap:24px;box-sizing:border-box}.side{position:static}.side ul{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.side a{margin:0;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;white-space:nowrap}.side p{display:none}}
+.sec{margin-bottom:56px}
+.cat h2{font:700 clamp(26px,3vw,34px)/1.1 "Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0}
+.cat h2 small{font:600 18px/1 Spectral,serif;color:var(--blue);margin-left:10px}
+.cat p{color:var(--mute);margin:8px 0 18px;max-width:46em}
+.card{border-top:1px solid var(--rule);padding:28px 12px 12px;margin:0 -12px;border-radius:4px}
+.card.flash{animation:fl 1.8s ease-out}
+@keyframes fl{0%,30%{background:var(--soft)}100%{background:transparent}}
+.ch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ch h3{font:600 clamp(21px,2.4vw,25px)/1.2 Spectral,"Noto Serif SC",serif;margin:0;letter-spacing:-.01em}
+.ch .zh{display:inline-block;font:400 15px/1.4 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin-left:10px;letter-spacing:0}
+.cm{display:flex;gap:10px;align-items:center}
+.fq{font-size:13px;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--blue);color:var(--blue);white-space:nowrap}
+.fq.hi{background:var(--blue);color:var(--bg)}
+.fq.adv{border-color:var(--mute);color:var(--mute)}
+.mk{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.mk:hover{background:var(--soft)}
+.mk[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.lede{margin:12px 0 16px;max-width:62em;font-size:17px}
+.pts h4,.qa h4{font:600 14px/1.3 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin:0 0 6px}
+.pts ul{margin:0;padding-left:1.25em;max-width:66em}
+.pts li{margin:5px 0}
+.pts li::marker{color:var(--blue)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.facts b{color:var(--ink);font-weight:600;margin-right:8px}
+.cb{margin:16px 0 20px;border:1px solid var(--rule);border-radius:12px;background:var(--code);overflow:hidden}
+.cbar{display:flex;align-items:center;gap:6px;padding:0 6px 0 16px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.cbar .fn{font:600 13px/1 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar span{white-space:nowrap}
+.cbar button{min-height:44px;padding:0 12px;border:0;background:none;font-size:13px;cursor:pointer;color:var(--blue);white-space:nowrap}
+.cbar button:hover{text-decoration:underline}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font:13px/1.62 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;tab-size:4}
+code .k{color:var(--blue)}
+code .s,code .n{color:var(--st)}
+code .c,code .d{color:var(--cm)}
+code .f{font-weight:600}
+code .b{color:var(--blue);opacity:.8}
+.cover{display:none;padding:34px 16px;text-align:center;color:var(--mute);font-size:15px}
+.cover button{min-height:44px;padding:0 18px;margin-left:6px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer}
+.hide pre{display:none}
+.hide .cover{display:block}
+.qa{margin-bottom:12px}
+.qa details{border-top:1px solid var(--rule)}
+.qa details:last-child{border-bottom:1px solid var(--rule)}
+.qa summary{cursor:pointer;list-style:none;position:relative;padding:11px 8px 11px 32px;font-weight:500}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"问";position:absolute;left:0;top:12px;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--blue);font-size:12px;line-height:22px;text-align:center}
+.qa details[open] summary::before{content:"答";background:var(--blue);color:var(--bg)}
+.qa summary:hover{color:var(--blue)}
+.qa details p{margin:0 0 14px 32px;max-width:62em}
+#empty{padding:40px 0;color:var(--mute)}
+#empty button{min-height:44px;padding:0 16px;margin-left:8px;border:1px solid var(--rule);border-radius:10px;background:none;cursor:pointer}
+</style>
+<div class="main">
+<nav class="side" aria-label="分类">
+<ul>%NAV%</ul>
+<p>进度只保存在当前浏览器里。</p>
+</nav>
+<main>
+<p id="empty" hidden>没有找到匹配的题目。<button type="button" id="clear">清空搜索与筛选</button></p>
+%SECTIONS%
+</main>
+</div>
+
+<style>
+.foot{background:var(--band);color:#e3e6ff;padding:36px max(5vw,16px);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+.foot b{color:#fff;font-weight:600}
+.foot p{margin:0;max-width:44em}
+</style>
+<footer class="foot"><div class="wrap">
+<p><b>怎么验证的</b>　每道题都写了测试：能和 PyTorch 官方实现对照的直接比数值（误差 ≤ 1e-5），其余用暴力枚举、蒙特卡洛或等价变换核对。%TOTAL% / %TOTAL% 通过，环境为 PyTorch 2.15、Python 3.13。</p>
+<p><b>怎么用</b>　打开练习模式，代码会先被遮住；看完考点自己写一遍，再展开答案和追问。</p>
+</div></footer>
+
+<script>
+{
+const KEY = "llm-hand-done-v1", PKEY = "llm-hand-practice-v1";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const done = new Set(store.get(KEY, []));
+const cards = Array.from(document.querySelectorAll(".card"));
+const ids = new Set(cards.map(c => c.id));
+for (const id of Array.from(done)) if (!ids.has(id)) done.delete(id);
+const total = cards.length;
+const q = document.getElementById("q");
+const practiceBtn = document.getElementById("practice");
+let filter = "all";
+let practice = !!store.get(PKEY, false);
+const text = new Map(cards.map(c => [c, c.textContent.toLowerCase()]));
+
+function codeHidden(c) { return (practice || c.classList.contains("quiz")) && !c.classList.contains("open"); }
+function paintCode(c) {
+  const h = codeHidden(c);
+  c.querySelector(".cb").classList.toggle("hide", h);
+  c.querySelector(".tg").textContent = h ? "显示代码" : "遮住";
+}
+function paintDone() {
+  for (const c of cards) {
+    const d = done.has(c.id), b = c.querySelector(".mk");
+    b.setAttribute("aria-pressed", d ? "true" : "false");
+    b.textContent = d ? "✓ 已掌握" : "标记掌握";
+  }
+  for (const a of document.querySelectorAll(".pills a")) a.classList.toggle("done", done.has(a.getAttribute("href").slice(1)));
+  for (const el of document.querySelectorAll("[data-navcat]")) {
+    const cs = cards.filter(c => c.dataset.cat === el.dataset.navcat);
+    el.textContent = cs.filter(c => done.has(c.id)).length + "/" + cs.length;
+  }
+  document.getElementById("ndone").textContent = done.size;
+  document.getElementById("nleft").textContent = total - done.size;
+}
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const c of cards) {
+    const f = c.dataset.freq;
+    const okF = filter === "all" || (filter === "hi" && f === "高频") || (filter === "adv" && f === "进阶") || (filter === "todo" && !done.has(c.id));
+    const vis = okF && (!term || text.get(c).includes(term));
+    c.hidden = !vis;
+    if (vis) shown++;
+  }
+  for (const s of document.querySelectorAll(".sec")) s.hidden = !s.querySelector(".card:not([hidden])");
+  document.getElementById("empty").hidden = shown > 0;
+}
+function setPractice(on) {
+  practice = on;
+  store.set(PKEY, on);
+  practiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  practiceBtn.textContent = on ? "练习模式：开" : "练习模式";
+  for (const c of cards) { c.classList.remove("open", "quiz"); paintCode(c); }
+}
+function flash(c) {
+  if (!c) return;
+  c.classList.remove("flash");
+  void c.offsetWidth;
+  c.classList.add("flash");
+}
+function setFilter(f) {
+  filter = f;
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false");
+  apply();
+}
+
+q.addEventListener("input", apply);
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]");
+  if (b) setFilter(b.dataset.f);
+});
+practiceBtn.addEventListener("click", () => setPractice(!practice));
+document.getElementById("clear").addEventListener("click", () => { q.value = ""; setFilter("all"); });
+document.getElementById("rand").addEventListener("click", () => {
+  const vis = cards.filter(c => !c.hidden);
+  const todo = vis.filter(c => !done.has(c.id));
+  const pool = todo.length ? todo : vis;
+  if (!pool.length) return;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  for (const x of cards) if (x.classList.contains("quiz")) { x.classList.remove("quiz", "open"); paintCode(x); }
+  c.classList.add("quiz");
+  c.classList.remove("open");
+  paintCode(c);
+  c.scrollIntoView({ behavior: "smooth", block: "start" });
+  flash(c);
+});
+document.querySelector("main").addEventListener("click", async e => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.target.closest(".mk")) {
+    done.has(c.id) ? done.delete(c.id) : done.add(c.id);
+    store.set(KEY, Array.from(done));
+    paintDone();
+    if (filter === "todo") apply();
+  } else if (e.target.closest(".tg") || e.target.closest(".see")) {
+    if (codeHidden(c)) c.classList.add("open");
+    else { c.classList.remove("open"); c.classList.add("quiz"); }
+    paintCode(c);
+  } else if (e.target.closest(".cp")) {
+    const btn = e.target.closest(".cp"), code = c.querySelector("code");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      btn.textContent = "已复制";
+    } catch (err) {
+      if (!codeHidden(c)) {
+        const r = document.createRange();
+        r.selectNodeContents(code);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = "已选中，按 Ctrl+C";
+      } else btn.textContent = "复制失败";
+    }
+    setTimeout(() => { btn.textContent = "复制"; }, 1800);
+  }
+});
+function onHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const c = id && document.getElementById(id);
+  if (c && c.classList.contains("card")) {
+    if (c.hidden) { q.value = ""; setFilter("all"); c.scrollIntoView(); }
+    flash(c);
+  }
+}
+window.addEventListener("hashchange", onHash);
+
+setPractice(practice);
+paintDone();
+apply();
+if (location.hash) onHash();
+}
+</script>
+</body>
+</html>

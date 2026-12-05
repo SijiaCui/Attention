@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大模型手撕题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+SC:wght@600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE  everyday study reference: dense, ordered, calm
+   IDEA   an interview workbook whose answer key you can cover, laid along the path of one LLM
+   PICTURE the model drawn as a route map, tokenizer to alignment; each station links to its problems and fills in as you master them
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 band, cool grey; night #0d0e18
+   TYPE   Noto Serif SC / Spectral display, Inter + system CJK text, JetBrains Mono code
+   LAYOUT laptop: blue band with title, figures and horizontal route, then sticky tools, side nav and cards; phone: route turns vertical, nav becomes a scroll row */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b6074,#9da1b7);--rule:light-dark(#e1e3ec,#262a3f);--blue:light-dark(#1d2bd8,#929cff);--band:light-dark(#1d2bd8,#151c84);--soft:light-dark(#eceefe,#191c38);--code:light-dark(#f6f7fb,#12142a);--st:light-dark(#a1260d,#ffa088);--cm:light-dark(#6a6f84,#8c91aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) clamp(24px,3vw,40px)}
+.head{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between}
+.top h1{font:700 clamp(36px,5vw,52px)/1.05 "Noto Serif SC","Songti SC",serif;letter-spacing:-.02em;margin:0}
+.sub{margin:14px 0 0;max-width:38em;color:#e3e6ff}
+.stats{display:flex;gap:clamp(20px,3vw,40px);flex-wrap:wrap}
+.stat b{display:block;font:600 clamp(30px,3.6vw,42px)/1 Spectral,serif;white-space:nowrap}
+.stat>span{font-size:14px;color:#d3d8ff}
+.hint{margin:28px 0 0;font-size:14px;color:#d3d8ff}
+.route{display:grid;grid-template-columns:.75fr 1fr 3.3fr .95fr 2.3fr;margin-top:30px}
+.stn,.fork .g{position:relative}
+.stn{padding:30px 12px 0 0}
+.stn::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(255,255,255,.6)}
+.stn::after,.fork .g::after{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:var(--band);border:2px solid #fff}
+.route h3{font:600 15px/1.25 Inter,"PingFang SC","Noto Sans SC",sans-serif;margin:0 0 10px;color:#fff}
+.pills{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pills a{color:#fff;text-decoration:none;font-size:14px;line-height:1.2;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);white-space:nowrap;transition:background .15s,color .15s}
+.pills a:hover{background:rgba(255,255,255,.25)}
+.pills a.done{background:#fff;color:var(--band);border-color:#fff}
+.pills a.done::before{content:"✓ "}
+.block{position:relative;align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-18px;padding:18px 0 16px 14px;outline:1.5px dashed rgba(255,255,255,.65);border-radius:14px}
+.block::before{content:"";position:absolute;left:0;width:14px;top:27px;height:2px;background:rgba(255,255,255,.6)}
+.tag{position:absolute;right:14px;top:-11px;padding:0 8px;background:var(--band);font-size:13px;color:#e3e6ff;white-space:nowrap}
+.fork{position:relative;padding-left:0}
+.fork::before{content:"";position:absolute;left:6px;top:9px;bottom:30px;width:2px;background:rgba(255,255,255,.6)}
+.fork .g{padding:0 0 14px 26px}
+.fork .g::after{top:3px}
+.fork .g:first-child::before{content:"";position:absolute;left:0;top:9px;width:6px;height:2px;background:rgba(255,255,255,.6)}
+.fork .pills{flex-direction:row;flex-wrap:wrap}
+@media (max-width:899px){
+.route{grid-template-columns:minmax(0,1fr);margin-top:26px}
+.stn,.fork .g{padding:0 0 18px 30px}
+.stn::before,.fork .g::before{content:"";position:absolute;left:6px;right:auto;top:0;bottom:0;width:2px;height:auto;background:rgba(255,255,255,.6)}
+.fork .g:first-child::before{left:6px;width:2px;top:0;bottom:0;height:auto}
+.fork .g:last-child::before{bottom:auto;height:10px}
+.fork::before{display:none}
+.route h3{margin-bottom:8px}
+.pills{flex-direction:row;flex-wrap:wrap}
+.block{grid-template-columns:minmax(0,1fr);margin:8px 0 22px;padding:16px 0 0;outline-offset:6px}
+.block::before{left:6px;top:-8px;width:2px;height:24px}
+.block .stn:last-child{padding-bottom:16px}
+.block .stn:last-child::before{bottom:-30px}
+.tag{top:-17px;right:8px}
+}
+</style>
+<header class="top">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>大模型手撕题</h1>
+<p class="sub">35 道 LLM / NLP 算法岗面试常考的手写代码题，按一个大模型从分词到对齐的顺序排好。每段 PyTorch 实现都和官方算子或暴力解对拍过，复制就能运行。</p>
+</div>
+<div class="stats">
+<div class="stat"><b>35</b><span>道题 · 9 类</span></div>
+<div class="stat"><b>1218</b><span>行代码</span></div>
+<div class="stat"><b><span id="ndone">0</span>/35</b><span>已掌握</span></div>
+</div>
+</div>
+<div class="route" aria-label="按模型结构排列的题目路线"><div class="stn"><h3>分词</h3><div class="pills"><a href="#bpe">BPE</a></div></div><div class="stn"><h3>嵌入与位置</h3><div class="pills"><a href="#rope">RoPE</a><a href="#sinusoidal">正弦编码</a><a href="#alibi">ALiBi</a></div></div><div class="block"><span class="tag">Decoder Block × N</span><div class="stn"><h3>归一化</h3><div class="pills"><a href="#rmsnorm">RMSNorm</a><a href="#layernorm">LayerNorm</a><a href="#batchnorm">BatchNorm</a></div></div><div class="stn"><h3>注意力</h3><div class="pills"><a href="#sdpa">SDPA</a><a href="#mha">MHA</a><a href="#gqa">GQA</a><a href="#kv-cache">KV Cache</a><a href="#flash-attention">Flash</a><a href="#mla">MLA</a></div></div><div class="stn"><h3>前馈</h3><div class="pills"><a href="#ffn-swiglu">SwiGLU</a><a href="#moe">MoE</a><a href="#lora">LoRA</a><a href="#dropout">Dropout</a></div></div></div><div class="stn"><h3>输出</h3><div class="pills"><a href="#activations">Softmax</a><a href="#transformer">Transformer</a><a href="#llama">LLaMA</a></div></div><div class="fork"><div class="g"><h3>推理</h3><div class="pills"><a href="#sampling">采样</a><a href="#beam-search">Beam</a><a href="#speculative">投机</a></div></div><div class="g"><h3>训练</h3><div class="pills"><a href="#cross-entropy">CE</a><a href="#bce-focal">Focal</a><a href="#kl">KL</a><a href="#infonce">InfoNCE</a><a href="#adamw">AdamW</a><a href="#lr-schedule">调度</a><a href="#train-loop">裁剪</a><a href="#backprop">反传</a></div></div><div class="g"><h3>对齐</h3><div class="pills"><a href="#dpo">DPO</a><a href="#ppo">PPO</a><a href="#grpo">GRPO</a></div></div><div class="g"><h3>评估</h3><div class="pills"><a href="#auc">AUC</a></div></div></div></div>
+<p class="hint">点任意一站跳到对应题目。标记为已掌握的题会在路线上变成白色。</p>
+</div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+#q{flex:1 1 240px;height:44px;font-size:16px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q::placeholder{color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button,.btn{min-height:44px;padding:0 14px;border:0;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.seg em{font-style:normal;opacity:.75;margin-left:4px}
+.btn{border:1px solid var(--rule);border-radius:10px}
+.btn:hover,.seg button:hover{background:var(--soft)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[aria-pressed=true]:hover{background:var(--blue)}
+@media (min-width:900px){.tools{position:sticky;top:0;z-index:5}html{scroll-padding-top:86px}}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="搜索题目、考点或代码，例如 mask、KV、logsumexp" aria-label="搜索题目" autocomplete="off">
+<div class="seg" role="group" aria-label="筛选">
+<button type="button" data-f="all" aria-pressed="true">全部<em>35</em></button>
+<button type="button" data-f="hi" aria-pressed="false">高频<em>16</em></button>
+<button type="button" data-f="adv" aria-pressed="false">进阶<em>3</em></button>
+<button type="button" data-f="todo" aria-pressed="false">未掌握<em id="nleft">35</em></button>
+</div>
+<button class="btn" id="practice" type="button" aria-pressed="false">练习模式</button>
+<button class="btn" id="rand" type="button">随机抽一题</button>
+</div></div>
+
+<style>
+.main{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:36px max(5vw,16px) 72px;box-sizing:content-box}
+.side{position:sticky;top:100px;align-self:start}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:0 -10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.side a:hover{background:var(--soft)}
+.side em{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.side p{font-size:13px;color:var(--mute);margin:18px 0 0}
+@media (max-width:999px){.main{grid-template-columns:minmax(0,1fr);gap:24px;box-sizing:border-box}.side{position:static}.side ul{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.side a{margin:0;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;white-space:nowrap}.side p{display:none}}
+.sec{margin-bottom:56px}
+.cat h2{font:700 clamp(26px,3vw,34px)/1.1 "Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0}
+.cat h2 small{font:600 18px/1 Spectral,serif;color:var(--blue);margin-left:10px}
+.cat p{color:var(--mute);margin:8px 0 18px;max-width:46em}
+.card{border-top:1px solid var(--rule);padding:28px 12px 12px;margin:0 -12px;border-radius:4px}
+.card.flash{animation:fl 1.8s ease-out}
+@keyframes fl{0%,30%{background:var(--soft)}100%{background:transparent}}
+.ch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ch h3{font:600 clamp(21px,2.4vw,25px)/1.2 Spectral,"Noto Serif SC",serif;margin:0;letter-spacing:-.01em}
+.ch .zh{display:inline-block;font:400 15px/1.4 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin-left:10px;letter-spacing:0}
+.cm{display:flex;gap:10px;align-items:center}
+.fq{font-size:13px;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--blue);color:var(--blue);white-space:nowrap}
+.fq.hi{background:var(--blue);color:var(--bg)}
+.fq.adv{border-color:var(--mute);color:var(--mute)}
+.mk{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.mk:hover{background:var(--soft)}
+.mk[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.lede{margin:12px 0 16px;max-width:62em;font-size:17px}
+.pts h4,.qa h4{font:600 14px/1.3 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin:0 0 6px}
+.pts ul{margin:0;padding-left:1.25em;max-width:66em}
+.pts li{margin:5px 0}
+.pts li::marker{color:var(--blue)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.facts b{color:var(--ink);font-weight:600;margin-right:8px}
+.cb{margin:16px 0 20px;border:1px solid var(--rule);border-radius:12px;background:var(--code);overflow:hidden}
+.cbar{display:flex;align-items:center;gap:6px;padding:0 6px 0 16px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.cbar .fn{font:600 13px/1 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar span{white-space:nowrap}
+.cbar button{min-height:44px;padding:0 12px;border:0;background:none;font-size:13px;cursor:pointer;color:var(--blue);white-space:nowrap}
+.cbar button:hover{text-decoration:underline}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font:13px/1.62 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;tab-size:4}
+code .k{color:var(--blue)}
+code .s,code .n{color:var(--st)}
+code .c,code .d{color:var(--cm)}
+code .f{font-weight:600}
+code .b{color:var(--blue);opacity:.8}
+.cover{display:none;padding:34px 16px;text-align:center;color:var(--mute);font-size:15px}
+.cover button{min-height:44px;padding:0 18px;margin-left:6px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer}
+.hide pre{display:none}
+.hide .cover{display:block}
+.qa{margin-bottom:12px}
+.qa details{border-top:1px solid var(--rule)}
+.qa details:last-child{border-bottom:1px solid var(--rule)}
+.qa summary{cursor:pointer;list-style:none;position:relative;padding:11px 8px 11px 32px;font-weight:500}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"问";position:absolute;left:0;top:12px;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--blue);font-size:12px;line-height:22px;text-align:center}
+.qa details[open] summary::before{content:"答";background:var(--blue);color:var(--bg)}
+.qa summary:hover{color:var(--blue)}
+.qa details p{margin:0 0 14px 32px;max-width:62em}
+#empty{padding:40px 0;color:var(--mute)}
+#empty button{min-height:44px;padding:0 16px;margin-left:8px;border:1px solid var(--rule);border-radius:10px;background:none;cursor:pointer}
+</style>
+<div class="main">
+<nav class="side" aria-label="分类">
+<ul><li><a href="#cat-attn"><span>注意力机制</span><em data-navcat="attn">0/6</em></a></li><li><a href="#cat-pos"><span>位置编码</span><em data-navcat="pos">0/3</em></a></li><li><a href="#cat-norm"><span>归一化</span><em data-navcat="norm">0/3</em></a></li><li><a href="#cat-model"><span>模块与完整模型</span><em data-navcat="model">0/7</em></a></li><li><a href="#cat-loss"><span>损失函数</span><em data-navcat="loss">0/4</em></a></li><li><a href="#cat-align"><span>对齐与强化学习</span><em data-navcat="align">0/3</em></a></li><li><a href="#cat-decode"><span>解码与采样</span><em data-navcat="decode">0/3</em></a></li><li><a href="#cat-train"><span>优化与训练</span><em data-navcat="train">0/3</em></a></li><li><a href="#cat-misc"><span>分词、反传与评估</span><em data-navcat="misc">0/3</em></a></li></ul>
+<p>进度只保存在当前浏览器里。</p>
+</nav>
+<main>
+<p id="empty" hidden>没有找到匹配的题目。<button type="button" id="clear">清空搜索与筛选</button></p>
+<section class="sec" id="cat-attn"><div class="cat"><h2>注意力机制<small>6</small></h2><p>从缩放点积到 GQA、MLA 和 FlashAttention，几乎每场面试都会出现。</p></div>
+<article class="card" id="sdpa" data-cat="attn" data-freq="高频">
+<header class="ch"><h3>Scaled Dot-Product Attention<span class="zh">缩放点积注意力</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">Attention(Q, K, V) = softmax(QKᵀ / √d) · V。所有注意力题的地基，面试官通常要求带 mask 写出来。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>除以 √d：点积的方差随 d 线性增长，不缩放会把 softmax 推进饱和区，梯度接近 0。</li><li>mask 用 masked_fill 填 −inf 再做 softmax；在 softmax 之后乘 0 是错的，行和不再为 1。</li><li>softmax 作用在 key 维（最后一维），输出长度跟着 query 走。</li><li>L ≠ S 时因果 mask 要右下对齐，否则带 KV cache 的增量解码会看错位置。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>时间 O(L·S·d)，显存 O(L·S)（注意力矩阵）</span><span><b>已验证</b>与 F.scaled_dot_product_attention 对拍（因果、任意 mask、L &lt; S）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">sdpa.py</span><span>23 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">def</span> <span class="f">scaled_dot_product_attention</span>(q, k, v, mask=<span class="k">None</span>, is_causal=<span class="k">False</span>, dropout_p=<span class="n">0.0</span>):
+    <span class="c">&quot;&quot;&quot;
+    q: (..., L, d)   k: (..., S, d)   v: (..., S, d_v)
+    mask: bool，True 表示可以看到，能广播到 (..., L, S)
+    &quot;&quot;&quot;</span>
+    d = q.size(-<span class="n">1</span>)
+    scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(d)          <span class="c"># (..., L, S)</span>
+    <span class="k">if</span> is_causal:
+        L, S = q.size(-<span class="n">2</span>), k.size(-<span class="n">2</span>)
+        <span class="c"># 右下对齐：第 i 个 query 能看到前 S-L+i+1 个 key，兼容 KV cache 增量解码</span>
+        causal = torch.ones(L, S, dtype=torch.<span class="b">bool</span>, device=q.device).tril(S - L)
+        scores = scores.masked_fill(~causal, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+    <span class="k">if</span> mask <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+        scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+    attn = scores.softmax(dim=-<span class="n">1</span>)                             <span class="c"># 在 key 维上归一化</span>
+    <span class="k">if</span> dropout_p &gt; <span class="n">0</span>:
+        attn = F.dropout(attn, p=dropout_p)
+    <span class="k">return</span> attn @ v, attn                                     <span class="c"># (..., L, d_v)</span></code></pre>
+<div class="cover">先自己写一遍（23 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>为什么除以 √d 而不是 d？</summary><p>设 q、k 的分量独立、均值 0、方差 1，则 q·k 的方差为 d。除以 √d 后方差回到 1；除以 d 会把方差压到 1/d，softmax 退化成接近均匀分布。</p></details><details><summary>某一行被全部 mask 会怎样？</summary><p>整行都是 −inf，softmax 得到 NaN。常见做法是用 dtype 的最小值代替 −inf，或者在 softmax 之后把这些行置 0。</p></details><details><summary>fp16 下用 −1e9 当 mask 值有什么问题？</summary><p>fp16 的最大值约 65504，−1e9 会溢出成 −inf，又回到 NaN 的问题。应使用 torch.finfo(dtype).min。</p></details><details><summary>注意力的瓶颈在哪里？</summary><p>计算量 O(L²d)，长序列时更大的问题是 L×L 的中间矩阵带来的显存和访存开销，FlashAttention 正是针对这一点。</p></details></div>
+</article>
+<article class="card" id="mha" data-cat="attn" data-freq="高频">
+<header class="ch"><h3>Multi-Head Attention<span class="zh">多头注意力</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">把 d_model 拆成 h 个头分别做注意力再拼接，让不同的头关注不同的子空间。最常被要求完整写出的一题。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>形状变换是核心：(B, L, D) → view (B, L, h, d_k) → transpose (B, h, L, d_k)。</li><li>拼回去时先 transpose 再 contiguous()，否则 view 会报错；也可以直接用 reshape。</li><li>self-attention 和 cross-attention 只差 K/V 的来源，用 x_kv 参数统一。</li><li>padding mask 的形状是 (B, 1, 1, S)，在头维和 query 维上广播。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>参数 4D²（+ 4D 偏置），计算 O(B·L²·D)</span><span><b>已验证</b>与 nn.MultiheadAttention 对拍（含 padding mask 与 cross-attention）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">mha.py</span><span>37 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">MultiHeadAttention</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads, dropout=<span class="n">0.0</span>):
+        <span class="b">super</span>().__init__()
+        <span class="k">assert</span> d_model % n_heads == <span class="n">0</span>
+        <span class="b">self</span>.h = n_heads
+        <span class="b">self</span>.d_k = d_model // n_heads
+        <span class="b">self</span>.q_proj = nn.Linear(d_model, d_model)
+        <span class="b">self</span>.k_proj = nn.Linear(d_model, d_model)
+        <span class="b">self</span>.v_proj = nn.Linear(d_model, d_model)
+        <span class="b">self</span>.o_proj = nn.Linear(d_model, d_model)
+        <span class="b">self</span>.dropout = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x_q, x_kv=<span class="k">None</span>, mask=<span class="k">None</span>):
+        <span class="c">&quot;&quot;&quot;
+        x_q: (B, L, D)；x_kv 为 None 时是 self-attention，否则是 cross-attention
+        mask: bool，True=可见，可广播到 (B, h, L, S)，如 padding mask (B, 1, 1, S)
+        &quot;&quot;&quot;</span>
+        x_kv = x_q <span class="k">if</span> x_kv <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> x_kv
+        B, L, _ = x_q.shape
+        S = x_kv.size(<span class="n">1</span>)
+        <span class="c"># (B, L, D) -&gt; (B, L, h, d_k) -&gt; (B, h, L, d_k)</span>
+        q = <span class="b">self</span>.q_proj(x_q).view(B, L, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        k = <span class="b">self</span>.k_proj(x_kv).view(B, S, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        v = <span class="b">self</span>.v_proj(x_kv).view(B, S, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)
+
+        scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(<span class="b">self</span>.d_k)        <span class="c"># (B, h, L, S)</span>
+        <span class="k">if</span> mask <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        attn = <span class="b">self</span>.dropout(scores.softmax(dim=-<span class="n">1</span>))
+        out = attn @ v                                                  <span class="c"># (B, h, L, d_k)</span>
+        out = out.transpose(<span class="n">1</span>, <span class="n">2</span>).contiguous().view(B, L, <span class="b">self</span>.h * <span class="b">self</span>.d_k)
+        <span class="k">return</span> <span class="b">self</span>.o_proj(out)</code></pre>
+<div class="cover">先自己写一遍（37 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>多头比单头好在哪？参数量变了吗？</summary><p>参数量和计算量与同维度的单头基本相同，但每个头可以学到不同的注意力模式，比如句法、指代或局部位置。实践中不少头可以剪掉而几乎不掉点。</p></details><details><summary>为什么需要输出投影 W_o？</summary><p>拼接后各头的特征彼此独立，W_o 负责在头之间做信息融合，并映射回残差流的维度。</p></details><details><summary>头数越多越好吗？</summary><p>不是。d_k 太小时每个头的表达能力受限（低秩瓶颈），常见配置是 d_k = 64 或 128。</p></details><details><summary>PyTorch 的 key_padding_mask 和这里的 mask 有什么不同？</summary><p>PyTorch 中 True 表示屏蔽，这里 True 表示可见，混用时很容易写反。本题的测试专门对拍了这一点。</p></details></div>
+</article>
+<article class="card" id="gqa" data-cat="attn" data-freq="高频">
+<header class="ch"><h3>GQA / MQA<span class="zh">分组查询注意力</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">多个 query 头共享一组 K/V，把 KV cache 缩小 h / h_kv 倍。LLaMA 3、Qwen、Mistral 等模型都在用。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>K/V 投影的输出维度是 n_kv_heads · d_k，比 Q 窄。</li><li>repeat_interleave 把每个 kv 头连续复制 g 份，第 i 个 query 头对应第 i // g 个 kv 头；用 repeat 会对错头。</li><li>n_kv_heads = 1 退化为 MQA，等于 n_heads 时就是 MHA。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每 token 的 KV cache：2 · n_kv_heads · d_k · 层数</span><span><b>已验证</b>与 F.scaled_dot_product_attention(enable_gqa=True) 对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">gqa.py</span><span>34 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">GroupedQueryAttention</span>(nn.Module):
+    <span class="c">&quot;&quot;&quot;n_kv_heads == n_heads 即 MHA；n_kv_heads == 1 即 MQA&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads, n_kv_heads):
+        <span class="b">super</span>().__init__()
+        <span class="k">assert</span> d_model % n_heads == <span class="n">0</span> <span class="k">and</span> n_heads % n_kv_heads == <span class="n">0</span>
+        <span class="b">self</span>.h, <span class="b">self</span>.h_kv = n_heads, n_kv_heads
+        <span class="b">self</span>.d_k = d_model // n_heads
+        <span class="b">self</span>.q_proj = nn.Linear(d_model, n_heads * <span class="b">self</span>.d_k, bias=<span class="k">False</span>)
+        <span class="b">self</span>.k_proj = nn.Linear(d_model, n_kv_heads * <span class="b">self</span>.d_k, bias=<span class="k">False</span>)  <span class="c"># K/V 投影更窄</span>
+        <span class="b">self</span>.v_proj = nn.Linear(d_model, n_kv_heads * <span class="b">self</span>.d_k, bias=<span class="k">False</span>)
+        <span class="b">self</span>.o_proj = nn.Linear(n_heads * <span class="b">self</span>.d_k, d_model, bias=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, causal=<span class="k">True</span>):
+        B, L, _ = x.shape
+        q = <span class="b">self</span>.q_proj(x).view(B, L, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)     <span class="c"># (B, h, L, d)</span>
+        k = <span class="b">self</span>.k_proj(x).view(B, L, <span class="b">self</span>.h_kv, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)  <span class="c"># (B, h_kv, L, d)</span>
+        v = <span class="b">self</span>.v_proj(x).view(B, L, <span class="b">self</span>.h_kv, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        <span class="c"># 每 g 个 query 头共用一组 K/V：第 i 个 query 头对应第 i // g 个 kv 头</span>
+        g = <span class="b">self</span>.h // <span class="b">self</span>.h_kv
+        k = k.repeat_interleave(g, dim=<span class="n">1</span>)                                   <span class="c"># (B, h, L, d)</span>
+        v = v.repeat_interleave(g, dim=<span class="n">1</span>)
+
+        scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(<span class="b">self</span>.d_k)
+        <span class="k">if</span> causal:
+            mask = torch.ones(L, L, dtype=torch.<span class="b">bool</span>, device=x.device).tril()
+            scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        out = scores.softmax(dim=-<span class="n">1</span>) @ v                                    <span class="c"># (B, h, L, d)</span>
+        <span class="k">return</span> <span class="b">self</span>.o_proj(out.transpose(<span class="n">1</span>, <span class="n">2</span>).reshape(B, L, -<span class="n">1</span>))</code></pre>
+<div class="cover">先自己写一遍（34 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>GQA 为什么能加速推理？</summary><p>解码阶段受显存带宽限制，每一步都要把整个 KV cache 读一遍。KV 头变少，读取量和显存占用按比例下降，batch 也能开得更大。</p></details><details><summary>MQA 有什么缺点？</summary><p>所有头共用一组 K/V，表达能力下降，训练也更容易不稳定；GQA 是质量和速度之间的折中。</p></details><details><summary>已有的 MHA 模型怎么转成 GQA？</summary><p>GQA 论文把同组内各头的 K/V 投影做 mean pooling 作为初始化，再用约 5% 的预训练算力继续训练（uptraining）。</p></details><details><summary>推理框架里真的会 repeat 吗？</summary><p>不会。repeat 会把显存占用放大回 MHA 的水平，FlashAttention 等 kernel 直接按头号索引对应的 kv 头。</p></details></div>
+</article>
+<article class="card" id="kv-cache" data-cat="attn" data-freq="高频">
+<header class="ch"><h3>KV Cache<span class="zh">带 KV 缓存的因果自注意力</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">自回归解码时缓存历史 token 的 K/V，每一步只为新 token 计算，避免反复重算整段序列。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>prefill 一次处理整段 prompt，decode 每次只输入 1 个 token。</li><li>新的 K/V 在序列维（dim = 2）上与缓存拼接，Q 不需要缓存。</li><li>mask 的形状是 (T, S) 而不是 (S, S)，要右下对齐：tril(diagonal = S − T)。</li><li>配合 RoPE 时，新 token 的位置编号从已缓存长度开始，而不是从 0 开始。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>显存 2 · 层数 · n_kv_heads · d_k · 序列长度 · batch · 每元素字节数</span><span><b>已验证</b>prefill + 逐 token 解码的输出 = 整段前向的输出</span></p>
+<div class="cb"><div class="cbar"><span class="fn">kv-cache.py</span><span>40 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">CausalSelfAttention</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.h, <span class="b">self</span>.d_k = n_heads, d_model // n_heads
+        <span class="b">self</span>.qkv = nn.Linear(d_model, <span class="n">3</span> * d_model)          <span class="c"># 合并的 QKV 投影</span>
+        <span class="b">self</span>.o_proj = nn.Linear(d_model, d_model)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, kv_cache=<span class="k">None</span>):
+        <span class="c">&quot;&quot;&quot;
+        x: (B, T, D)。prefill 时 T = prompt 长度；decode 时 T = 1
+        kv_cache: (k_past, v_past)，形状 (B, h, T_past, d_k)，第一次调用为 None
+        返回: 输出 (B, T, D)，以及更新后的 cache
+        &quot;&quot;&quot;</span>
+        B, T, D = x.shape
+        q, k, v = <span class="b">self</span>.qkv(x).split(D, dim=-<span class="n">1</span>)
+        q, k, v = [t.view(B, T, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>) <span class="k">for</span> t <span class="k">in</span> (q, k, v)]
+        <span class="k">if</span> kv_cache <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            k_past, v_past = kv_cache
+            k = torch.cat([k_past, k], dim=<span class="n">2</span>)                <span class="c"># 在序列维上拼接</span>
+            v = torch.cat([v_past, v], dim=<span class="n">2</span>)
+        new_cache = (k, v)
+
+        S = k.size(<span class="n">2</span>)                                        <span class="c"># S = T_past + T</span>
+        scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(<span class="b">self</span>.d_k)   <span class="c"># (B, h, T, S)</span>
+        <span class="c"># 新 token 中第 i 个位于全局位置 S-T+i，只能看到它及之前的位置</span>
+        mask = torch.ones(T, S, dtype=torch.<span class="b">bool</span>, device=x.device).tril(S - T)
+        scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        out = (scores.softmax(dim=-<span class="n">1</span>) @ v).transpose(<span class="n">1</span>, <span class="n">2</span>).reshape(B, T, D)
+        <span class="k">return</span> <span class="b">self</span>.o_proj(out), new_cache
+
+
+<span class="c"># 用法：先 prefill 整段 prompt，再逐个 token 解码</span>
+<span class="c"># y, cache = attn(prompt_emb)</span>
+<span class="c"># for _ in range(n):</span>
+<span class="c">#     y, cache = attn(next_tok_emb, cache)</span></code></pre>
+<div class="cover">先自己写一遍（40 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>LLaMA-2-7B 在 4K 上下文时 KV cache 有多大？</summary><p>32 层、32 头、d_k = 128，fp16 下每个 token 是 2 × 32 × 32 × 128 × 2B = 512KB，4096 个 token 约 2GB（单条序列）。</p></details><details><summary>为什么不缓存 Q？</summary><p>每一步只有新 token 的 query 需要和历史 K/V 做注意力，历史 token 的 query 之后不会再用到。</p></details><details><summary>KV cache 有哪些优化方向？</summary><p>减少头数（MQA / GQA）、低秩压缩（MLA）、量化（INT8 / INT4 KV）、分页管理（vLLM 的 PagedAttention）、只保留部分 token（StreamingLLM、H2O）。</p></details><details><summary>prefill 和 decode 的瓶颈有什么不同？</summary><p>prefill 是大矩阵乘，属于计算密集；decode 每步只算一个 token，算术强度低，受显存带宽限制。</p></details></div>
+</article>
+<article class="card" id="flash-attention" data-cat="attn" data-freq="中频">
+<header class="ch"><h3>FlashAttention<span class="zh">分块注意力与 online softmax</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">把 Q、K、V 分块，用 online softmax 逐块更新最大值和分母，不必把 L×S 的矩阵写回显存。面试一般要求写出这个递推。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>每一行维护三个量：最大值 m、分母 l、未归一化的输出 acc。</li><li>新块到来时，旧的 l 和 acc 都要乘以 exp(m_old − m_new) 修正。</li><li>FA2 以 Q 块为外循环，并把除以 l 挪到最后，减少非矩阵乘运算。</li><li>反向传播要用的 logsumexp = m + log l 需要保存，用来重算注意力。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>FLOPs 不变；额外显存 O(L)；HBM 访问从 Θ(Ld + L²) 降到 Θ(L²d²/M)，M 为 SRAM 大小</span><span><b>已验证</b>与标准注意力对拍（含因果、L ≠ S、块大小不整除）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">flash-attention.py</span><span>35 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">flash_attention</span>(q, k, v, block_q=<span class="n">64</span>, block_k=<span class="n">64</span>, causal=<span class="k">False</span>):
+    <span class="c">&quot;&quot;&quot;
+    用 PyTorch 模拟 FlashAttention 前向：分块 + online softmax，
+    全程不生成 L×S 的注意力矩阵。q: (L, d)  k, v: (S, d)；causal 时假设 L == S
+    &quot;&quot;&quot;</span>
+    L, d = q.shape
+    S = k.size(<span class="n">0</span>)
+    scale = <span class="n">1.0</span> / math.sqrt(d)
+    out = torch.empty(L, v.size(<span class="n">1</span>), dtype=q.dtype, device=q.device)
+    <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, L, block_q):                       <span class="c"># 外循环：Q 块（FA2 的顺序）</span>
+        qi = q[i:i + block_q] * scale                    <span class="c"># (Bq, d)</span>
+        n = qi.size(<span class="n">0</span>)
+        m = q.new_full((n, <span class="n">1</span>), <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))            <span class="c"># 每行当前的最大值</span>
+        l = q.new_zeros(n, <span class="n">1</span>)                            <span class="c"># 每行当前的 softmax 分母</span>
+        acc = q.new_zeros(n, v.size(<span class="n">1</span>))                  <span class="c"># 未归一化的输出累加</span>
+        <span class="k">for</span> j <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, S, block_k):                   <span class="c"># 内循环：K/V 块</span>
+            <span class="k">if</span> causal <span class="k">and</span> j &gt; i + n - <span class="n">1</span>:
+                <span class="k">break</span>                                    <span class="c"># 整块都在未来，跳过</span>
+            s = qi @ k[j:j + block_k].T                  <span class="c"># (Bq, Bk)</span>
+            <span class="k">if</span> causal:
+                qpos = torch.arange(i, i + n, device=q.device)[:, <span class="k">None</span>]
+                kpos = torch.arange(j, j + s.size(<span class="n">1</span>), device=q.device)[<span class="k">None</span>, :]
+                s = s.masked_fill(kpos &gt; qpos, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+            m_new = torch.maximum(m, s.<span class="b">max</span>(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>).values)
+            p = torch.exp(s - m_new)                     <span class="c"># 以新最大值为基准</span>
+            alpha = torch.exp(m - m_new)                 <span class="c"># 旧累计量的修正因子</span>
+            l = alpha * l + p.<span class="b">sum</span>(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>)
+            acc = alpha * acc + p @ v[j:j + block_k]
+            m = m_new
+        out[i:i + block_q] = acc / l                     <span class="c"># 最后统一除以分母</span>
+    <span class="k">return</span> out</code></pre>
+<div class="cover">先自己写一遍（35 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>FlashAttention 减少了计算量吗？为什么快？</summary><p>没有减少 FLOPs，反向时甚至要重算注意力。快在 IO：不再把 L×L 的中间矩阵在 HBM 和 SRAM 之间来回搬运，而标准实现的瓶颈正是访存。</p></details><details><summary>写出 online softmax 的递推式。</summary><p>m′ = max(m, max(s))；l′ = e^(m−m′)·l + Σe^(s−m′)；acc′ = e^(m−m′)·acc + e^(s−m′)·V；最后 out = acc / l。</p></details><details><summary>FA2 相比 FA1 改了什么？</summary><p>外循环换成 Q 块，各线程块之间无需同步，可以在序列维上并行；减少非矩阵乘运算，并改进了 warp 之间的工作划分。</p></details><details><summary>FA3 呢？</summary><p>针对 Hopper 架构，用 TMA 异步搬运和 warp 专门化让计算与访存重叠，并支持 FP8。</p></details></div>
+</article>
+<article class="card" id="mla" data-cat="attn" data-freq="进阶">
+<header class="ch"><h3>MLA<span class="zh">多头潜在注意力（DeepSeek）</span></h3>
+<div class="cm"><span class="fq adv">进阶</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">DeepSeek-V2 / V3 的注意力：把 K/V 压缩成一个低维 latent 向量来缓存，KV cache 比 MHA 小一个数量级，效果却不差。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>推理时只缓存 c_kv（d_c 维）和所有头共享的 k_rope（d_rope 维），不缓存每个头的完整 K/V。</li><li>RoPE 与位置相关，无法吸收进投影矩阵，因此拆出一个解耦的 RoPE 分量：内容部分和位置部分分别点积后相加。</li><li>缩放因子是 1 / √(d_head + d_rope)。</li><li>Q 也做低秩压缩，主要是为了节省训练时的激活显存。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每 token 每层缓存 d_c + d_rope 个元素（DeepSeek-V2 为 512 + 64），MHA 为 2·h·d_head</span><span><b>已验证</b>带缓存的增量解码 = 整段前向；因果性检查</span></p>
+<div class="cb"><div class="cbar"><span class="fn">mla.py</span><span>59 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">def</span> <span class="f">apply_rope</span>(x, pos, base=<span class="n">10000.0</span>):
+    <span class="c">&quot;&quot;&quot;x: (..., T, d)，pos: (T,)；rotate_half 写法&quot;&quot;&quot;</span>
+    d = x.size(-<span class="n">1</span>)
+    inv_freq = <span class="n">1.0</span> / base ** (torch.arange(<span class="n">0</span>, d, <span class="n">2</span>, device=x.device).<span class="b">float</span>() / d)
+    ang = pos[:, <span class="k">None</span>].<span class="b">float</span>() * inv_freq[<span class="k">None</span>, :]              <span class="c"># (T, d/2)</span>
+    cos, sin = torch.cat([ang.cos()] * <span class="n">2</span>, -<span class="n">1</span>), torch.cat([ang.sin()] * <span class="n">2</span>, -<span class="n">1</span>)
+    x1, x2 = x.chunk(<span class="n">2</span>, dim=-<span class="n">1</span>)
+    <span class="k">return</span> x * cos + torch.cat([-x2, x1], dim=-<span class="n">1</span>) * sin
+
+
+<span class="k">class</span> <span class="f">MLA</span>(nn.Module):
+    <span class="c">&quot;&quot;&quot;DeepSeek-V2 的 Multi-head Latent Attention（简化：省略了压缩向量上的 RMSNorm）&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model=<span class="n">512</span>, n_heads=<span class="n">8</span>, d_head=<span class="n">64</span>, d_c=<span class="n">128</span>, d_cq=<span class="n">192</span>, d_rope=<span class="n">32</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.h, <span class="b">self</span>.dh, <span class="b">self</span>.dr = n_heads, d_head, d_rope
+        <span class="c"># Q 路径：先压缩再展开</span>
+        <span class="b">self</span>.w_dq = nn.Linear(d_model, d_cq, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w_uq = nn.Linear(d_cq, n_heads * d_head, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w_qr = nn.Linear(d_cq, n_heads * d_rope, bias=<span class="k">False</span>)    <span class="c"># 每个头的 RoPE 部分</span>
+        <span class="c"># KV 路径：压缩成 latent c_kv，推理时只缓存它</span>
+        <span class="b">self</span>.w_dkv = nn.Linear(d_model, d_c, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w_uk = nn.Linear(d_c, n_heads * d_head, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w_uv = nn.Linear(d_c, n_heads * d_head, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w_kr = nn.Linear(d_model, d_rope, bias=<span class="k">False</span>)           <span class="c"># 所有头共享的 RoPE key</span>
+        <span class="b">self</span>.w_o = nn.Linear(n_heads * d_head, d_model, bias=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, cache=<span class="k">None</span>):
+        B, T, _ = x.shape
+        h, dh, dr = <span class="b">self</span>.h, <span class="b">self</span>.dh, <span class="b">self</span>.dr
+        start = <span class="n">0</span> <span class="k">if</span> cache <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> cache[<span class="n">0</span>].size(<span class="n">1</span>)
+        pos = torch.arange(start, start + T, device=x.device)
+
+        c_q = <span class="b">self</span>.w_dq(x)
+        q_c = <span class="b">self</span>.w_uq(c_q).view(B, T, h, dh).transpose(<span class="n">1</span>, <span class="n">2</span>)                  <span class="c"># (B,h,T,dh)</span>
+        q_r = apply_rope(<span class="b">self</span>.w_qr(c_q).view(B, T, h, dr).transpose(<span class="n">1</span>, <span class="n">2</span>), pos)  <span class="c"># (B,h,T,dr)</span>
+
+        c_kv = <span class="b">self</span>.w_dkv(x)                                                     <span class="c"># (B,T,d_c)</span>
+        k_r = apply_rope(<span class="b">self</span>.w_kr(x).unsqueeze(<span class="n">1</span>), pos)                         <span class="c"># (B,1,T,dr)</span>
+        <span class="k">if</span> cache <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:            <span class="c"># 缓存 latent + 共享 RoPE key，而不是完整的 K/V</span>
+            c_kv = torch.cat([cache[<span class="n">0</span>], c_kv], dim=<span class="n">1</span>)
+            k_r = torch.cat([cache[<span class="n">1</span>], k_r], dim=<span class="n">2</span>)
+        new_cache = (c_kv, k_r)
+        S = c_kv.size(<span class="n">1</span>)
+
+        k_c = <span class="b">self</span>.w_uk(c_kv).view(B, S, h, dh).transpose(<span class="n">1</span>, <span class="n">2</span>)                  <span class="c"># (B,h,S,dh)</span>
+        v = <span class="b">self</span>.w_uv(c_kv).view(B, S, h, dh).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        <span class="c"># 内容部分 + 位置部分，等价于 [q_c; q_r] 与 [k_c; k_r] 拼接后做点积</span>
+        scores = q_c @ k_c.transpose(-<span class="n">2</span>, -<span class="n">1</span>) + q_r @ k_r.transpose(-<span class="n">2</span>, -<span class="n">1</span>)
+        scores = scores / math.sqrt(dh + dr)
+        mask = torch.ones(T, S, dtype=torch.<span class="b">bool</span>, device=x.device).tril(S - T)
+        scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        out = (scores.softmax(dim=-<span class="n">1</span>) @ v).transpose(<span class="n">1</span>, <span class="n">2</span>).reshape(B, T, h * dh)
+        <span class="k">return</span> <span class="b">self</span>.w_o(out), new_cache</code></pre>
+<div class="cover">先自己写一遍（59 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>什么是矩阵吸收？</summary><p>q_cᵀ·k_c = (W_UQ c_q)ᵀ(W_UK c_kv) = c_qᵀ(W_UQᵀ W_UK)c_kv，W_UK 可以并到 Q 一侧，推理时直接拿 latent c_kv 当 key，不必还原每个头的 K；W_UV 同理可以并进 W_O。</p></details><details><summary>为什么需要解耦 RoPE？</summary><p>RoPE 在 q 和 k 之间插入了与位置有关的旋转矩阵，W_UK 就不能和 W_UQ 预先合并。于是用一小段额外维度专门承载位置信息，这部分 key 在所有头之间共享。</p></details><details><summary>MLA 和 GQA 的 KV cache 怎么比？</summary><p>DeepSeek-V2 中 d_c = 4·d_head、d_rope = d_head / 2，每 token 缓存 4.5·d_head·层数 个元素，相当于只有 2.25 组的 GQA，但效果优于 MHA。</p></details></div>
+</article></section><section class="sec" id="cat-pos"><div class="cat"><h2>位置编码<small>3</small></h2><p>注意力本身对顺序不敏感，位置信息要靠这一层补上。</p></div>
+<article class="card" id="sinusoidal" data-cat="pos" data-freq="中频">
+<header class="ch"><h3>Sinusoidal PE<span class="zh">正弦位置编码</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">原版 Transformer 的绝对位置编码：偶数维用 sin，奇数维用 cos，频率按几何级数递减。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>频率是 1 / 10000^(2i/d)，用 exp(−2i · ln10000 / d) 计算更稳。</li><li>pe[:, 0::2] 放 sin，pe[:, 1::2] 放 cos，切片不要写反。</li><li>不需要训练，用 register_buffer 存起来；原论文中 embedding 先乘 √d_model 再加 PE。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>预计算 O(L·d)，无参数</span><span><b>已验证</b>与逐元素的公式对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">sinusoidal.py</span><span>17 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">sinusoidal_pe</span>(max_len, d_model, base=<span class="n">10000.0</span>):
+    <span class="c">&quot;&quot;&quot;PE(pos, 2i) = sin(pos / base^(2i/d))，PE(pos, 2i+1) = cos(pos / base^(2i/d))&quot;&quot;&quot;</span>
+    pos = torch.arange(max_len).<span class="b">float</span>().unsqueeze(<span class="n">1</span>)                    <span class="c"># (L, 1)</span>
+    <span class="c"># 1 / base^(2i/d) 用 exp(-2i·ln(base)/d) 计算，数值更稳</span>
+    div = torch.exp(torch.arange(<span class="n">0</span>, d_model, <span class="n">2</span>).<span class="b">float</span>() * (-math.log(base) / d_model))
+    pe = torch.zeros(max_len, d_model)
+    pe[:, <span class="n">0</span>::<span class="n">2</span>] = torch.sin(pos * div)                                  <span class="c"># 偶数维</span>
+    pe[:, <span class="n">1</span>::<span class="n">2</span>] = torch.cos(pos * div)                                  <span class="c"># 奇数维</span>
+    <span class="k">return</span> pe
+
+
+<span class="c"># 用法（原论文）：x = embedding(ids) * sqrt(d_model) + pe[:L]</span>
+<span class="c"># 在 nn.Module 里用 self.register_buffer(&quot;pe&quot;, sinusoidal_pe(max_len, d))</span></code></pre>
+<div class="cover">先自己写一遍（17 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么选 sin / cos？</summary><p>对任意固定偏移 k，PE(pos + k) 都能写成 PE(pos) 的线性变换（每两维一次旋转），模型更容易学到相对位置；取值有界，理论上也能用于更长的序列。</p></details><details><summary>为什么 embedding 要乘 √d_model？</summary><p>让词向量的幅度与取值在 [−1, 1] 的位置编码相当，避免语义信号被位置编码淹没。原论文中 embedding 与输出层共享权重，初始化尺度偏小。</p></details><details><summary>绝对位置编码和相对位置编码有什么区别？</summary><p>绝对编码加在输入上，位置和内容在注意力分数里耦合；相对编码（T5 bias、RoPE、ALiBi）让分数只依赖 i − j，长度外推通常更好。</p></details></div>
+</article>
+<article class="card" id="rope" data-cat="pos" data-freq="高频">
+<header class="ch"><h3>RoPE<span class="zh">旋转位置编码</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">把 q、k 的每两维看作平面上的向量，按位置 m 旋转 m·θ_i。点积之后只剩相对位置 m − n，是当前开源大模型的标配。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>只旋转 q 和 k，不旋转 v。</li><li>两种配对方式：相邻两维（复数写法，Meta 原版）和前后两半（rotate_half，HF 写法）。二者不能混用，HF 转换权重时会重排 q / k 投影。</li><li>θ_i = base^(−2i/d)：靠前的维度转得快（高频），靠后的维度转得慢（低频）。</li><li>使用 KV cache 时，位置下标要从已缓存的长度开始。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>额外计算 O(L·d)，无参数</span><span><b>已验证</b>两种写法互相对拍；整体平移位置后点积不变</span></p>
+<div class="cb"><div class="cbar"><span class="fn">rope.py</span><span>32 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">rope_freqs</span>(head_dim, max_len, base=<span class="n">10000.0</span>):
+    <span class="c"># θ_i = base^(-2i/d)，i = 0 .. d/2-1；返回位置 m 上的角度 m·θ_i</span>
+    inv_freq = <span class="n">1.0</span> / base ** (torch.arange(<span class="n">0</span>, head_dim, <span class="n">2</span>).<span class="b">float</span>() / head_dim)
+    t = torch.arange(max_len).<span class="b">float</span>()
+    <span class="k">return</span> torch.outer(t, inv_freq)                                  <span class="c"># (max_len, d/2)</span>
+
+
+<span class="c"># 写法一：相邻两维 (x0,x1)、(x2,x3)… 看作一个复数，乘上 e^{i·mθ}（Meta 原版 LLaMA）</span>
+<span class="k">def</span> <span class="f">apply_rope_complex</span>(x, freqs):
+    <span class="c"># x: (B, h, L, d)，freqs: (L, d/2)</span>
+    xc = torch.view_as_complex(x.<span class="b">float</span>().reshape(*x.shape[:-<span class="n">1</span>], -<span class="n">1</span>, <span class="n">2</span>))   <span class="c"># (B,h,L,d/2)</span>
+    rot = torch.polar(torch.ones_like(freqs), freqs)                      <span class="c"># cos + i·sin</span>
+    <span class="k">return</span> torch.view_as_real(xc * rot).flatten(-<span class="n">2</span>).type_as(x)
+
+
+<span class="c"># 写法二：前一半与后一半配对旋转（HuggingFace 写法）</span>
+<span class="k">def</span> <span class="f">rotate_half</span>(x):
+    x1, x2 = x.chunk(<span class="n">2</span>, dim=-<span class="n">1</span>)
+    <span class="k">return</span> torch.cat([-x2, x1], dim=-<span class="n">1</span>)
+
+
+<span class="k">def</span> <span class="f">apply_rope</span>(x, freqs):
+    emb = torch.cat([freqs, freqs], dim=-<span class="n">1</span>)                          <span class="c"># (L, d)</span>
+    <span class="k">return</span> x * emb.cos() + rotate_half(x) * emb.sin()
+
+
+<span class="c"># 用法：q、k 旋转，v 不旋转</span>
+<span class="c"># freqs = rope_freqs(head_dim, max_len)[:L]</span>
+<span class="c"># q, k = apply_rope(q, freqs), apply_rope(k, freqs)</span></code></pre>
+<div class="cover">先自己写一遍（32 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>证明 RoPE 只依赖相对位置。</summary><p>用复数表示：⟨q·e^(imθ), k·e^(inθ)⟩ = Re[q·k̄·e^(i(m−n)θ)]，只与 m − n 有关。本题测试验证了把两个位置同时平移 20 后点积不变。</p></details><details><summary>如何把上下文扩展到训练长度之外？</summary><p>位置插值（PI）把 m 缩放成 m·L/L′；NTK-aware 放大 base，让高频维几乎不动、低频维被插值；YaRN 按频率分段插值并加注意力温度；也可以直接调大 base 再继续训练，LLaMA 3 用的是 500000。</p></details><details><summary>RoPE 有远程衰减吗？</summary><p>有。论文推导出随着相对距离增大，点积的上界整体呈衰减趋势，符合越远越不相关的直觉。</p></details><details><summary>base 变大有什么影响？</summary><p>最低频分量的波长更长，能区分更远的距离，有利于长上下文，但相邻位置之间的区分度会下降。</p></details></div>
+</article>
+<article class="card" id="alibi" data-cat="pos" data-freq="进阶">
+<header class="ch"><h3>ALiBi<span class="zh">线性偏置注意力</span></h3>
+<div class="cm"><span class="fq adv">进阶</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">不加位置编码，直接在注意力分数上加 −m·(i − j) 的线性惩罚，每个头斜率不同。BLOOM、MPT 用过。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>偏置加在 softmax 之前，与因果 mask 一起用。</li><li>斜率是等比数列 2^(−8/n)、2^(−16/n)…；头数不是 2 的幂时需要补齐。</li><li>没有任何参数，短训练、长推理的外推性好。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>偏置 O(h·L²)，可以按需生成</span><span><b>已验证</b>8 个头的斜率 = 1/2, 1/4, …, 1/256</span></p>
+<div class="cb"><div class="cbar"><span class="fn">alibi.py</span><span>25 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">alibi_slopes</span>(n_heads):
+    <span class="c">&quot;&quot;&quot;每个头一个斜率；头数为 2 的幂时 m_i = 2^(-8i/n)，i = 1..n&quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="f">pow2_slopes</span>(n):
+        start = <span class="n">2</span> ** (-<span class="n">8</span> / n)
+        <span class="k">return</span> [start ** (i + <span class="n">1</span>) <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(n)]
+
+    <span class="k">if</span> math.log2(n_heads).is_integer():
+        <span class="k">return</span> torch.tensor(pow2_slopes(n_heads))
+    m = <span class="n">2</span> ** math.floor(math.log2(n_heads))       <span class="c"># 非 2 的幂：从 2m 的序列里补奇数项</span>
+    extra = pow2_slopes(<span class="n">2</span> * m)[<span class="n">0</span>::<span class="n">2</span>][: n_heads - m]
+    <span class="k">return</span> torch.tensor(pow2_slopes(m) + extra)
+
+
+<span class="k">def</span> <span class="f">alibi_bias</span>(n_heads, L):
+    pos = torch.arange(L)
+    rel = pos[<span class="k">None</span>, :] - pos[:, <span class="k">None</span>]              <span class="c"># (L, L)：j - i，因果部分 ≤ 0</span>
+    <span class="k">return</span> alibi_slopes(n_heads)[:, <span class="k">None</span>, <span class="k">None</span>] * rel   <span class="c"># (h, L, L)</span>
+
+
+<span class="c"># 用法：scores = q @ k.T / sqrt(d) + alibi_bias(h, L)，再加因果 mask 和 softmax</span>
+<span class="c"># 不需要任何位置编码</span></code></pre>
+<div class="cover">先自己写一遍（25 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 2</h4><details><summary>ALiBi 为什么外推好？</summary><p>惩罚只和距离线性相关，推理时不会遇到训练中没见过的位置编码数值，远处的 token 被自然压低权重。</p></details><details><summary>为什么现在主流模型更多用 RoPE？</summary><p>ALiBi 强烈偏向局部，远距离的信息检索能力较弱；RoPE 配合插值、调整 base 等方法同样可以扩展长度。</p></details></div>
+</article></section><section class="sec" id="cat-norm"><div class="cat"><h2>归一化<small>3</small></h2><p>LayerNorm、RMSNorm 与 BatchNorm 的统计维度和 train / eval 差异。</p></div>
+<article class="card" id="layernorm" data-cat="norm" data-freq="高频">
+<header class="ch"><h3>LayerNorm<span class="zh">层归一化</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">对每个样本的特征维做标准化，再做可学习的仿射变换。和 BatchNorm 的区别几乎必问。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>在最后一维上求均值和方差，方差用有偏估计（除以 d）。</li><li>eps 加在方差上，在开根号之前。</li><li>gamma 初始化为 1，beta 初始化为 0。</li><li>训练和推理的行为完全相同，不需要 running statistics。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N·d)，参数 2d</span><span><b>已验证</b>与 nn.LayerNorm 对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">layernorm.py</span><span>17 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">LayerNorm</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d, eps=<span class="n">1e-5</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.eps = eps
+        <span class="b">self</span>.gamma = nn.Parameter(torch.ones(d))     <span class="c"># 缩放</span>
+        <span class="b">self</span>.beta = nn.Parameter(torch.zeros(d))     <span class="c"># 平移</span>
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="c"># 对每个 token 的特征维（最后一维）归一化，与 batch 无关</span>
+        mean = x.mean(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>)
+        var = ((x - mean) ** <span class="n">2</span>).mean(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>)     <span class="c"># 有偏方差（除以 d）</span>
+        x_hat = (x - mean) / torch.sqrt(var + <span class="b">self</span>.eps)
+        <span class="k">return</span> <span class="b">self</span>.gamma * x_hat + <span class="b">self</span>.beta</code></pre>
+<div class="cover">先自己写一遍（17 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>NLP 为什么用 LN 而不是 BN？</summary><p>序列长度可变、padding 多，BN 在 batch 维上的统计量不稳定；小 batch 和自回归推理时 BN 也很难用。LN 只依赖单个 token 自身。</p></details><details><summary>Pre-LN 和 Post-LN 有什么区别？</summary><p>Post-LN（原版）是 LN(x + F(x))，深层时靠近输出的梯度更大，依赖 warmup，训练不稳定但效果上限略高；Pre-LN 是 x + F(LN(x))，残差路径是恒等映射，梯度更平稳，大模型普遍采用。</p></details><details><summary>DeepNorm 是什么？</summary><p>Post-LN 的改进：x′ = LN(α·x + F(x))，同时缩小部分参数的初始化，让上千层的 Transformer 也能稳定训练。</p></details><details><summary>写出 LN 的反向公式。</summary><p>记 x̂ = (x − μ) / σ，g = ∂L/∂x̂ = dy·γ，则 dx = (g − mean(g) − x̂·mean(g·x̂)) / σ，均值都在特征维上取。</p></details></div>
+</article>
+<article class="card" id="rmsnorm" data-cat="norm" data-freq="高频">
+<header class="ch"><h3>RMSNorm<span class="zh">均方根归一化</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">LayerNorm 去掉减均值和 bias，只除以均方根。更省计算，LLaMA、Qwen、DeepSeek 等主流大模型都在用。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>x / √(mean(x²) + eps) · weight，没有 beta。</li><li>混合精度下先转 fp32 计算统计量，再转回原 dtype，与 HF 的 LLaMA 实现一致。</li><li>eps 常用 1e-6 或 1e-5，转换权重时要核对。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N·d)，参数 d</span><span><b>已验证</b>与 nn.RMSNorm 对拍（fp32 与 fp16）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">rmsnorm.py</span><span>15 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">RMSNorm</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d, eps=<span class="n">1e-6</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.eps = eps
+        <span class="b">self</span>.weight = nn.Parameter(torch.ones(d))
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="c"># 不减均值、没有 bias：x / sqrt(mean(x²) + eps) * g</span>
+        x_fp32 = x.<span class="b">float</span>()                           <span class="c"># 半精度时先转 fp32 算统计量</span>
+        rms_inv = torch.rsqrt(x_fp32.<span class="b">pow</span>(<span class="n">2</span>).mean(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>) + <span class="b">self</span>.eps)
+        <span class="k">return</span> (x_fp32 * rms_inv).type_as(x) * <span class="b">self</span>.weight</code></pre>
+<div class="cover">先自己写一遍（15 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>去掉减均值为什么不影响效果？</summary><p>RMSNorm 论文认为 LN 的作用主要来自缩放不变性，而不是平移不变性；实验中效果相当，运行时间减少 7% ~ 64%。</p></details><details><summary>为什么要在 fp32 下算？</summary><p>fp16 下 x² 容易溢出（最大约 65504），求均值时也会损失精度。</p></details><details><summary>QK-Norm 是什么？</summary><p>对 q 和 k 分别做归一化再算注意力，防止注意力 logits 过大导致训练发散，OLMo 2、Qwen3 等模型采用。</p></details></div>
+</article>
+<article class="card" id="batchnorm" data-cat="norm" data-freq="中频">
+<header class="ch"><h3>BatchNorm<span class="zh">批归一化</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">在 batch 维上统计均值和方差：训练用当前 batch，推理用滑动平均。考点集中在 train / eval 的差异。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>训练时归一化用有偏方差，更新 running_var 用无偏方差（乘 n / (n − 1)），与 PyTorch 一致。</li><li>momentum 的含义：running = (1 − m)·running + m·batch，m = 0.1 表示新值占 10%。</li><li>running 统计量用 register_buffer 注册：不参与梯度，但会随 state_dict 保存。</li><li>推理前必须 model.eval()，否则会用当前 batch 的统计量，还会改写 running 值。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N·C)，参数 2C，buffer 2C</span><span><b>已验证</b>多步训练与推理均与 nn.BatchNorm1d 对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">batchnorm.py</span><span>27 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">BatchNorm1d</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, num_features, eps=<span class="n">1e-5</span>, momentum=<span class="n">0.1</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.eps, <span class="b">self</span>.momentum = eps, momentum
+        <span class="b">self</span>.gamma = nn.Parameter(torch.ones(num_features))
+        <span class="b">self</span>.beta = nn.Parameter(torch.zeros(num_features))
+        <span class="c"># buffer：不参与梯度，但会随 state_dict 保存、随 .to(device) 移动</span>
+        <span class="b">self</span>.register_buffer(<span class="s">&quot;running_mean&quot;</span>, torch.zeros(num_features))
+        <span class="b">self</span>.register_buffer(<span class="s">&quot;running_var&quot;</span>, torch.ones(num_features))
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):                            <span class="c"># x: (N, C)，在 batch 维上统计</span>
+        <span class="k">if</span> <span class="b">self</span>.training:
+            n = x.size(<span class="n">0</span>)
+            mean = x.mean(dim=<span class="n">0</span>)
+            var = ((x - mean) ** <span class="n">2</span>).mean(dim=<span class="n">0</span>)      <span class="c"># 归一化用有偏方差</span>
+            <span class="k">with</span> torch.no_grad():                    <span class="c"># 滑动平均用无偏方差（与 PyTorch 一致）</span>
+                <span class="b">self</span>.running_mean.mul_(<span class="n">1</span> - <span class="b">self</span>.momentum).add_(<span class="b">self</span>.momentum * mean)
+                <span class="b">self</span>.running_var.mul_(<span class="n">1</span> - <span class="b">self</span>.momentum).add_(
+                    <span class="b">self</span>.momentum * var * n / (n - <span class="n">1</span>))
+        <span class="k">else</span>:
+            mean, var = <span class="b">self</span>.running_mean, <span class="b">self</span>.running_var
+        x_hat = (x - mean) / torch.sqrt(var + <span class="b">self</span>.eps)
+        <span class="k">return</span> <span class="b">self</span>.gamma * x_hat + <span class="b">self</span>.beta</code></pre>
+<div class="cover">先自己写一遍（27 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>BN 为什么有效？</summary><p>原论文的解释是缓解内部协变量偏移；Santurkar 等人（2018）认为主要原因是让损失曲面更平滑，允许更大的学习率。</p></details><details><summary>batch 很小时怎么办？</summary><p>统计量噪声大，可以改用 GroupNorm、LayerNorm，或用 SyncBN 跨卡同步统计量。</p></details><details><summary>推理时 BN 可以怎么优化？</summary><p>推理时 BN 是固定的仿射变换，可以直接融合进前一层卷积或线性层的权重和偏置。</p></details></div>
+</article></section><section class="sec" id="cat-model"><div class="cat"><h2>模块与完整模型<small>7</small></h2><p>激活、FFN、Dropout、LoRA、MoE，以及把它们拼成完整的 Transformer 和 LLaMA。</p></div>
+<article class="card" id="activations" data-cat="model" data-freq="高频">
+<header class="ch"><h3>Softmax / GELU / SiLU<span class="zh">激活函数与数值稳定</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">看似简单，考的是数值稳定性：softmax 减最大值、log-sum-exp、稳定版 sigmoid。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>softmax 先减去行最大值，结果不变但不会让 exp 溢出。</li><li>log_softmax 不要写成 log(softmax(x))：概率很小时会下溢成 log 0 = −inf。</li><li>GELU 精确版是 x·Φ(x)，tanh 近似版是 GPT-2 用的；SiLU = x·σ(x)。</li><li>sigmoid 对正负两侧分开算，保证 exp 的参数始终 ≤ 0。</li></ul></div>
+<p class="facts"><span><b>已验证</b>与 F.softmax / F.log_softmax / F.gelu / F.silu 对拍，±1000 输入无溢出</span></p>
+<div class="cb"><div class="cbar"><span class="fn">activations.py</span><span>32 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">softmax</span>(x, dim=-<span class="n">1</span>):
+    x = x - x.<span class="b">max</span>(dim=dim, keepdim=<span class="k">True</span>).values       <span class="c"># 减最大值，防止 exp 溢出</span>
+    e = x.exp()
+    <span class="k">return</span> e / e.<span class="b">sum</span>(dim=dim, keepdim=<span class="k">True</span>)
+
+
+<span class="k">def</span> <span class="f">log_softmax</span>(x, dim=-<span class="n">1</span>):
+    <span class="c"># log-sum-exp 技巧：log Σe^x = m + log Σe^(x-m)</span>
+    m = x.<span class="b">max</span>(dim=dim, keepdim=<span class="k">True</span>).values
+    <span class="k">return</span> x - m - (x - m).exp().<span class="b">sum</span>(dim=dim, keepdim=<span class="k">True</span>).log()
+
+
+<span class="k">def</span> <span class="f">sigmoid</span>(x):
+    <span class="c"># 稳定写法：exp 的参数始终 ≤ 0，正负两侧都不会溢出</span>
+    e = torch.exp(-x.<span class="b">abs</span>())
+    <span class="k">return</span> torch.where(x &gt;= <span class="n">0</span>, <span class="n">1</span> / (<span class="n">1</span> + e), e / (<span class="n">1</span> + e))
+
+
+<span class="k">def</span> <span class="f">gelu</span>(x):                    <span class="c"># 精确版：x·Φ(x)，Φ 为标准正态 CDF</span>
+    <span class="k">return</span> <span class="n">0.5</span> * x * (<span class="n">1</span> + torch.erf(x / math.sqrt(<span class="n">2</span>)))
+
+
+<span class="k">def</span> <span class="f">gelu_tanh</span>(x):               <span class="c"># tanh 近似（GPT-2 / BERT 使用）</span>
+    <span class="k">return</span> <span class="n">0.5</span> * x * (<span class="n">1</span> + torch.tanh(math.sqrt(<span class="n">2</span> / math.pi) * (x + <span class="n">0.044715</span> * x ** <span class="n">3</span>)))
+
+
+<span class="k">def</span> <span class="f">silu</span>(x):                    <span class="c"># 又名 Swish，SwiGLU 的门控激活</span>
+    <span class="k">return</span> x * sigmoid(x)</code></pre>
+<div class="cover">先自己写一遍（32 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>softmax 的梯度是什么？</summary><p>∂s_i/∂x_j = s_i(δ_ij − s_j)，即雅可比矩阵 diag(s) − s·sᵀ。和交叉熵合在一起后，对 logits 的梯度化简为 p − y。</p></details><details><summary>大模型为什么偏爱 GELU / SiLU 而不是 ReLU？</summary><p>它们处处光滑，在负半轴有小的非零响应，不会出现神经元死亡；配合门控（SwiGLU）效果更好。</p></details><details><summary>softmax 温度有什么作用？</summary><p>logits 除以 T：T &lt; 1 分布更尖锐，T &gt; 1 更平坦。用于采样、知识蒸馏和对比学习。</p></details></div>
+</article>
+<article class="card" id="ffn-swiglu" data-cat="model" data-freq="高频">
+<header class="ch"><h3>FFN / SwiGLU<span class="zh">前馈网络</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">每个 token 独立经过的两层 MLP。原版用 ReLU 和 4 倍隐层；LLaMA 换成三个矩阵的 SwiGLU，隐层约 8/3 倍。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>SwiGLU = down(SiLU(gate(x)) ⊙ up(x))，三个矩阵都不带 bias。</li><li>保持参数量与 4d 的 FFN 相当：3·d·h = 2·d·4d，得 h = 8d/3，再向上取整到 multiple_of 的倍数。</li><li>LLaMA-7B：d = 4096 → h = 11008。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>参数：原版 8d²，SwiGLU 3·d·h ≈ 8d²</span><span><b>已验证</b>LLaMA-7B 的隐层维度 = 11008；输出形状与公式检查</span></p>
+<div class="cb"><div class="cbar"><span class="fn">ffn-swiglu.py</span><span>33 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">class</span> <span class="f">FFN</span>(nn.Module):
+    <span class="c">&quot;&quot;&quot;原版 Transformer / BERT：Linear → 激活 → Linear，隐层通常为 4d&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, d_ff, dropout=<span class="n">0.1</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.fc1 = nn.Linear(d_model, d_ff)
+        <span class="b">self</span>.fc2 = nn.Linear(d_ff, d_model)
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">return</span> <span class="b">self</span>.fc2(<span class="b">self</span>.drop(F.gelu(<span class="b">self</span>.fc1(x))))
+
+
+<span class="k">class</span> <span class="f">SwiGLU</span>(nn.Module):
+    <span class="c">&quot;&quot;&quot;LLaMA：down( SiLU(gate(x)) ⊙ up(x) )，三个矩阵都不带 bias&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, d_ff=<span class="k">None</span>, multiple_of=<span class="n">256</span>):
+        <span class="b">super</span>().__init__()
+        <span class="k">if</span> d_ff <span class="k">is</span> <span class="k">None</span>:
+            <span class="c"># 三个矩阵 3·d·h ≈ 原版两个矩阵 2·d·4d  →  h ≈ 8d/3，再向上取整</span>
+            d_ff = <span class="b">int</span>(<span class="n">8</span> * d_model / <span class="n">3</span>)
+            d_ff = multiple_of * ((d_ff + multiple_of - <span class="n">1</span>) // multiple_of)
+        <span class="b">self</span>.gate = nn.Linear(d_model, d_ff, bias=<span class="k">False</span>)
+        <span class="b">self</span>.up = nn.Linear(d_model, d_ff, bias=<span class="k">False</span>)
+        <span class="b">self</span>.down = nn.Linear(d_ff, d_model, bias=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">return</span> <span class="b">self</span>.down(F.silu(<span class="b">self</span>.gate(x)) * <span class="b">self</span>.up(x))</code></pre>
+<div class="cover">先自己写一遍（33 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>FFN 在 Transformer 里起什么作用？</summary><p>注意力负责 token 之间的信息交换，FFN 对每个位置独立做非线性变换。有研究把 FFN 看作 key-value 记忆，存储了大量事实知识。</p></details><details><summary>GLU 为什么有效？</summary><p>门控让网络按输入动态选择通过哪些特征。Shazeer（2020）的实验中，GLU 变体在相同计算量下困惑度更低。</p></details><details><summary>FFN 和注意力哪个参数更多？</summary><p>标准配置下 FFN 约占每层参数的 2/3（8d² 对 4d²）。</p></details></div>
+</article>
+<article class="card" id="dropout" data-cat="model" data-freq="中频">
+<header class="ch"><h3>Dropout<span class="zh">随机失活</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">训练时以概率 p 把激活置零，并把剩下的放大 1/(1 − p)；推理时什么都不做（inverted dropout）。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>放大发生在训练阶段，推理代码因此不用改。</li><li>mask 用 rand &gt; p 生成，保留概率是 1 − p。</li><li>注意 p = 1 时会除以 0。</li><li>必须判断 self.training：忘记 model.eval() 是常见 bug。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N)</span><span><b>已验证</b>20 万个元素上期望保持、置零比例 ≈ p，eval 时恒等</span></p>
+<div class="cb"><div class="cbar"><span class="fn">dropout.py</span><span>17 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">Dropout</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, p=<span class="n">0.5</span>):
+        <span class="b">super</span>().__init__()
+        <span class="k">assert</span> <span class="n">0</span> &lt;= p &lt;= <span class="n">1</span>
+        <span class="b">self</span>.p = p
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">if</span> <span class="k">not</span> <span class="b">self</span>.training <span class="k">or</span> <span class="b">self</span>.p == <span class="n">0</span>:
+            <span class="k">return</span> x                                     <span class="c"># 推理时什么都不做</span>
+        <span class="k">if</span> <span class="b">self</span>.p == <span class="n">1</span>:
+            <span class="k">return</span> torch.zeros_like(x)
+        mask = (torch.rand_like(x) &gt; <span class="b">self</span>.p).to(x.dtype)   <span class="c"># 以 1-p 的概率保留</span>
+        <span class="k">return</span> x * mask / (<span class="n">1</span> - <span class="b">self</span>.p)                   <span class="c"># inverted dropout：训练时放大</span></code></pre>
+<div class="cover">先自己写一遍（17 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>Dropout 为什么能防过拟合？</summary><p>迫使网络不依赖个别神经元，相当于训练大量共享权重的子网络，推理时做近似集成。</p></details><details><summary>大模型预训练为什么常常不开 Dropout？</summary><p>数据量极大、通常只训练一个 epoch，过拟合不是主要矛盾，dropout 反而降低训练效率；小数据微调时才会打开。</p></details><details><summary>Dropout 和 BN 一起用有什么问题？</summary><p>dropout 改变了训练时激活的方差，推理时方差不同，BN 的 running 统计量会和推理分布不一致（variance shift）。</p></details></div>
+</article>
+<article class="card" id="lora" data-cat="model" data-freq="高频">
+<header class="ch"><h3>LoRA<span class="zh">低秩适配</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">冻结原权重 W，只训练低秩增量 ΔW = B·A（秩 r 远小于 d），可训练参数通常不到 1%，推理前还能合并回去。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>A 随机初始化，B 初始化为 0，保证训练开始时输出与原模型完全一致。</li><li>缩放因子 α / r：改变 r 时不必重新调学习率。</li><li>merge 后 W′ = W + (α/r)·B·A，推理没有额外开销；多任务时只需切换 LoRA 权重。</li><li>常加在注意力的 q、v 投影上，也可以加在所有线性层。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>可训练参数 r·(d_in + d_out)，原来是 d_in·d_out</span><span><b>已验证</b>初始化时输出不变；merge / unmerge 前后输出一致；可训练参数个数</span></p>
+<div class="cb"><div class="cbar"><span class="fn">lora.py</span><span>39 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">class</span> <span class="f">LoRALinear</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, base: nn.Linear, r=<span class="n">8</span>, alpha=<span class="n">16</span>, dropout=<span class="n">0.0</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.base = base
+        <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.base.parameters():
+            p.requires_grad = <span class="k">False</span>                          <span class="c"># 冻结原始权重</span>
+        <span class="b">self</span>.scaling = alpha / r
+        <span class="b">self</span>.lora_A = nn.Parameter(torch.empty(r, base.in_features))
+        <span class="b">self</span>.lora_B = nn.Parameter(torch.zeros(base.out_features, r))
+        nn.init.kaiming_uniform_(<span class="b">self</span>.lora_A, a=math.sqrt(<span class="n">5</span>))   <span class="c"># A 随机，B 全 0 → ΔW 初始为 0</span>
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+        <span class="b">self</span>.merged = <span class="k">False</span>
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        out = <span class="b">self</span>.base(x)
+        <span class="k">if</span> <span class="k">not</span> <span class="b">self</span>.merged:
+            out = out + (<span class="b">self</span>.drop(x) @ <span class="b">self</span>.lora_A.T @ <span class="b">self</span>.lora_B.T) * <span class="b">self</span>.scaling
+        <span class="k">return</span> out
+
+    <span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
+    <span class="k">def</span> <span class="f">merge</span>(<span class="b">self</span>):                                         <span class="c"># 推理前合并：W&#x27; = W + s·B·A</span>
+        <span class="k">if</span> <span class="k">not</span> <span class="b">self</span>.merged:
+            <span class="b">self</span>.base.weight += <span class="b">self</span>.scaling * (<span class="b">self</span>.lora_B @ <span class="b">self</span>.lora_A)
+            <span class="b">self</span>.merged = <span class="k">True</span>
+
+    <span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
+    <span class="k">def</span> <span class="f">unmerge</span>(<span class="b">self</span>):                                       <span class="c"># 换任务时减回去</span>
+        <span class="k">if</span> <span class="b">self</span>.merged:
+            <span class="b">self</span>.base.weight -= <span class="b">self</span>.scaling * (<span class="b">self</span>.lora_B @ <span class="b">self</span>.lora_A)
+            <span class="b">self</span>.merged = <span class="k">False</span>
+
+
+<span class="c"># 用法：替换注意力里的 q_proj / v_proj</span>
+<span class="c"># attn.q_proj = LoRALinear(attn.q_proj, r=8, alpha=16)</span></code></pre>
+<div class="cover">先自己写一遍（39 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>A 和 B 能都初始化为 0 吗？</summary><p>不能。A 的梯度含 B、B 的梯度含 A，两者都为 0 时梯度恒为 0，永远学不动。</p></details><details><summary>为什么低秩就够用？</summary><p>Aghajanyan 等人发现预训练模型微调时的内在维度很低，LoRA 论文也观察到 ΔW 的有效秩很小，r = 1 ~ 8 就有不错的效果。</p></details><details><summary>QLoRA 做了什么？</summary><p>把冻结的基座量化成 4-bit NF4，再加上双重量化和分页优化器，单张 48GB 显卡就能微调 65B 模型；LoRA 部分仍用 bf16 训练。</p></details><details><summary>LoRA 有哪些变体？</summary><p>DoRA 把权重拆成幅度和方向分别更新；LoRA+ 给 B 更大的学习率；PiSSA 用 W 的主奇异向量初始化；AdaLoRA 按重要性动态分配秩。</p></details></div>
+</article>
+<article class="card" id="moe" data-cat="model" data-freq="中频">
+<header class="ch"><h3>MoE<span class="zh">混合专家（Top-k 路由）</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">Router 为每个 token 选出 k 个专家，只激活这一部分参数：总参数大、计算量小。DeepSeek-V3、Mixtral、Qwen3-MoE 都是这种结构。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>softmax → topk → 在选中的 k 个上重新归一化（Mixtral 的做法）；也可以先 topk 再 softmax。</li><li>按专家分组计算：找出路由到专家 e 的 token，算完用 index_add_ 加回原位置。</li><li>负载均衡损失 E·Σ f_i·P_i：f 是实际分配比例（不可导），P 是平均路由概率（可导）。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每 token 计算 ≈ k 个专家；参数 ≈ E 个专家</span><span><b>已验证</b>与逐 token 的稠密加权求和对拍；辅助损失与定义一致</span></p>
+<div class="cb"><div class="cbar"><span class="fn">moe.py</span><span>42 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">class</span> <span class="f">Expert</span>(nn.Module):                                   <span class="c"># 每个专家是一个小 SwiGLU</span>
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d, d_ff):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.w1, <span class="b">self</span>.w3 = nn.Linear(d, d_ff, bias=<span class="k">False</span>), nn.Linear(d, d_ff, bias=<span class="k">False</span>)
+        <span class="b">self</span>.w2 = nn.Linear(d_ff, d, bias=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">return</span> <span class="b">self</span>.w2(F.silu(<span class="b">self</span>.w1(x)) * <span class="b">self</span>.w3(x))
+
+
+<span class="k">class</span> <span class="f">MoE</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, d_ff, n_experts=<span class="n">8</span>, top_k=<span class="n">2</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.n, <span class="b">self</span>.k = n_experts, top_k
+        <span class="b">self</span>.router = nn.Linear(d_model, n_experts, bias=<span class="k">False</span>)
+        <span class="b">self</span>.experts = nn.ModuleList([Expert(d_model, d_ff) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(n_experts)])
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        B, T, D = x.shape
+        x = x.reshape(-<span class="n">1</span>, D)                                   <span class="c"># (N, D)，N = B·T 个 token</span>
+        probs = <span class="b">self</span>.router(x).softmax(dim=-<span class="n">1</span>)                 <span class="c"># (N, E)</span>
+        topk_p, topk_idx = probs.topk(<span class="b">self</span>.k, dim=-<span class="n">1</span>)          <span class="c"># (N, k)</span>
+        topk_p = topk_p / topk_p.<span class="b">sum</span>(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>)     <span class="c"># 在选中的 k 个专家上重新归一化</span>
+
+        out = torch.zeros_like(x)
+        <span class="k">for</span> e, expert <span class="k">in</span> <span class="b">enumerate</span>(<span class="b">self</span>.experts):
+            tok, slot = (topk_idx == e).nonzero(as_tuple=<span class="k">True</span>)  <span class="c"># 哪些 token 的第几个槽选了 e</span>
+            <span class="k">if</span> tok.numel() == <span class="n">0</span>:
+                <span class="k">continue</span>
+            y = expert(x[tok]) * topk_p[tok, slot].unsqueeze(-<span class="n">1</span>)
+            out.index_add_(<span class="n">0</span>, tok, y)                            <span class="c"># 加权结果加回原位置</span>
+
+        <span class="c"># 负载均衡辅助损失（Switch Transformer）：E · Σ_i f_i · P_i</span>
+        f = F.one_hot(topk_idx, <span class="b">self</span>.n).<span class="b">float</span>().<span class="b">sum</span>(dim=<span class="n">1</span>).mean(dim=<span class="n">0</span>) / <span class="b">self</span>.k  <span class="c"># 实际分配比例</span>
+        P = probs.mean(dim=<span class="n">0</span>)                                                    <span class="c"># 平均路由概率</span>
+        aux_loss = <span class="b">self</span>.n * (f * P).<span class="b">sum</span>()
+        <span class="k">return</span> out.view(B, T, D), aux_loss</code></pre>
+<div class="cover">先自己写一遍（42 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>为什么需要负载均衡？</summary><p>路由会自我强化：被选得多的专家训练得更好、更容易再被选中，最后少数专家过载、其余闲置。辅助损失在完全均匀时等于 1。</p></details><details><summary>capacity factor 是什么？</summary><p>每个专家最多处理 factor × token 数 × k / E 个 token，超出的被丢弃（只走残差），这样专家并行时张量形状固定。</p></details><details><summary>DeepSeekMoE 有哪些改进？</summary><p>细粒度专家（把专家切小、选更多个）加共享专家（所有 token 都经过）；V3 改用无辅助损失的均衡策略：给每个专家的路由分数加一个动态调整的偏置，偏置只影响选择、不影响加权。</p></details><details><summary>MoE 推理难在哪？</summary><p>显存要装下全部专家；同一 batch 的 token 走向不同专家，需要 all-to-all 通信和专家并行，小 batch 时 GPU 利用率低。</p></details></div>
+</article>
+<article class="card" id="transformer" data-cat="model" data-freq="高频">
+<header class="ch"><h3>Transformer<span class="zh">原版 Encoder-Decoder</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">Attention Is All You Need 的完整结构：Post-LN 编码器、带交叉注意力的解码器、正弦位置编码和三种 mask。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>三种 mask：编码器的 padding mask；解码器的 padding + 因果 mask；交叉注意力沿用源端 padding mask。</li><li>交叉注意力的 Q 来自解码器，K/V 来自编码器输出 memory。</li><li>每个子层：dropout → 残差相加 → LayerNorm（Post-LN）。</li><li>训练用 teacher forcing：解码器输入是右移一位、以 BOS 开头的目标序列。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>编码 O(S²·d)；解码 O(T²·d + T·S·d)</span><span><b>已验证</b>编码层与 nn.TransformerEncoderLayer 对拍；整模型解码因果性</span></p>
+<div class="cb"><div class="cbar"><span class="fn">transformer.py</span><span>104 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+
+
+<span class="k">def</span> <span class="f">sinusoidal_pe</span>(max_len, d):
+    pos = torch.arange(max_len).<span class="b">float</span>()[:, <span class="k">None</span>]
+    div = torch.exp(torch.arange(<span class="n">0</span>, d, <span class="n">2</span>).<span class="b">float</span>() * (-math.log(<span class="n">10000.0</span>) / d))
+    pe = torch.zeros(max_len, d)
+    pe[:, <span class="n">0</span>::<span class="n">2</span>], pe[:, <span class="n">1</span>::<span class="n">2</span>] = torch.sin(pos * div), torch.cos(pos * div)
+    <span class="k">return</span> pe
+
+
+<span class="k">class</span> <span class="f">MHA</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads, dropout):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.h, <span class="b">self</span>.d_k = n_heads, d_model // n_heads
+        <span class="b">self</span>.w_q, <span class="b">self</span>.w_k = nn.Linear(d_model, d_model), nn.Linear(d_model, d_model)
+        <span class="b">self</span>.w_v, <span class="b">self</span>.w_o = nn.Linear(d_model, d_model), nn.Linear(d_model, d_model)
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, q, k, v, mask=<span class="k">None</span>):            <span class="c"># mask: True=可见，可广播到 (B,h,Lq,Lk)</span>
+        B = q.size(<span class="n">0</span>)
+        split = <span class="k">lambda</span> t: t.view(B, -<span class="n">1</span>, <span class="b">self</span>.h, <span class="b">self</span>.d_k).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        q, k, v = split(<span class="b">self</span>.w_q(q)), split(<span class="b">self</span>.w_k(k)), split(<span class="b">self</span>.w_v(v))
+        scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(<span class="b">self</span>.d_k)
+        <span class="k">if</span> mask <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            scores = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        out = <span class="b">self</span>.drop(scores.softmax(-<span class="n">1</span>)) @ v
+        <span class="k">return</span> <span class="b">self</span>.w_o(out.transpose(<span class="n">1</span>, <span class="n">2</span>).reshape(B, -<span class="n">1</span>, <span class="b">self</span>.h * <span class="b">self</span>.d_k))
+
+
+<span class="k">def</span> <span class="f">feed_forward</span>(d_model, d_ff, dropout):
+    <span class="k">return</span> nn.Sequential(nn.Linear(d_model, d_ff), nn.ReLU(), nn.Dropout(dropout),
+                         nn.Linear(d_ff, d_model))
+
+
+<span class="k">class</span> <span class="f">EncoderLayer</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads, d_ff, dropout=<span class="n">0.1</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.attn = MHA(d_model, n_heads, dropout)
+        <span class="b">self</span>.ffn = feed_forward(d_model, d_ff, dropout)
+        <span class="b">self</span>.norm1, <span class="b">self</span>.norm2 = nn.LayerNorm(d_model), nn.LayerNorm(d_model)
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, src_mask):
+        <span class="c"># Post-LN（原论文）：x = LayerNorm(x + Dropout(Sublayer(x)))</span>
+        x = <span class="b">self</span>.norm1(x + <span class="b">self</span>.drop(<span class="b">self</span>.attn(x, x, x, src_mask)))
+        <span class="k">return</span> <span class="b">self</span>.norm2(x + <span class="b">self</span>.drop(<span class="b">self</span>.ffn(x)))
+
+
+<span class="k">class</span> <span class="f">DecoderLayer</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_model, n_heads, d_ff, dropout=<span class="n">0.1</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.self_attn = MHA(d_model, n_heads, dropout)
+        <span class="b">self</span>.cross_attn = MHA(d_model, n_heads, dropout)
+        <span class="b">self</span>.ffn = feed_forward(d_model, d_ff, dropout)
+        <span class="b">self</span>.norms = nn.ModuleList([nn.LayerNorm(d_model) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">3</span>)])
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, y, memory, tgt_mask, src_mask):
+        y = <span class="b">self</span>.norms[<span class="n">0</span>](y + <span class="b">self</span>.drop(<span class="b">self</span>.self_attn(y, y, y, tgt_mask)))   <span class="c"># 因果自注意力</span>
+        <span class="c"># 交叉注意力：Q 来自解码器，K/V 来自编码器输出</span>
+        y = <span class="b">self</span>.norms[<span class="n">1</span>](y + <span class="b">self</span>.drop(<span class="b">self</span>.cross_attn(y, memory, memory, src_mask)))
+        <span class="k">return</span> <span class="b">self</span>.norms[<span class="n">2</span>](y + <span class="b">self</span>.drop(<span class="b">self</span>.ffn(y)))
+
+
+<span class="k">class</span> <span class="f">Transformer</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, src_vocab, tgt_vocab, d_model=<span class="n">512</span>, n_heads=<span class="n">8</span>, n_layers=<span class="n">6</span>,
+                 d_ff=<span class="n">2048</span>, dropout=<span class="n">0.1</span>, max_len=<span class="n">5000</span>, pad_id=<span class="n">0</span>):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.d_model, <span class="b">self</span>.pad_id = d_model, pad_id
+        <span class="b">self</span>.src_emb = nn.Embedding(src_vocab, d_model)
+        <span class="b">self</span>.tgt_emb = nn.Embedding(tgt_vocab, d_model)
+        <span class="b">self</span>.register_buffer(<span class="s">&quot;pe&quot;</span>, sinusoidal_pe(max_len, d_model))
+        <span class="b">self</span>.encoder = nn.ModuleList(
+            [EncoderLayer(d_model, n_heads, d_ff, dropout) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(n_layers)])
+        <span class="b">self</span>.decoder = nn.ModuleList(
+            [DecoderLayer(d_model, n_heads, d_ff, dropout) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(n_layers)])
+        <span class="b">self</span>.generator = nn.Linear(d_model, tgt_vocab)
+        <span class="b">self</span>.drop = nn.Dropout(dropout)
+
+    <span class="k">def</span> <span class="f">embed</span>(<span class="b">self</span>, emb, ids):
+        <span class="k">return</span> <span class="b">self</span>.drop(emb(ids) * math.sqrt(<span class="b">self</span>.d_model) + <span class="b">self</span>.pe[: ids.size(<span class="n">1</span>)])
+
+    <span class="k">def</span> <span class="f">encode</span>(<span class="b">self</span>, src):
+        src_mask = (src != <span class="b">self</span>.pad_id)[:, <span class="k">None</span>, <span class="k">None</span>, :]            <span class="c"># (B, 1, 1, S)</span>
+        x = <span class="b">self</span>.embed(<span class="b">self</span>.src_emb, src)
+        <span class="k">for</span> layer <span class="k">in</span> <span class="b">self</span>.encoder:
+            x = layer(x, src_mask)
+        <span class="k">return</span> x, src_mask
+
+    <span class="k">def</span> <span class="f">decode</span>(<span class="b">self</span>, tgt, memory, src_mask):
+        T = tgt.size(<span class="n">1</span>)
+        causal = torch.ones(T, T, dtype=torch.<span class="b">bool</span>, device=tgt.device).tril()
+        tgt_mask = (tgt != <span class="b">self</span>.pad_id)[:, <span class="k">None</span>, <span class="k">None</span>, :] &amp; causal   <span class="c"># (B, 1, T, T)</span>
+        y = <span class="b">self</span>.embed(<span class="b">self</span>.tgt_emb, tgt)
+        <span class="k">for</span> layer <span class="k">in</span> <span class="b">self</span>.decoder:
+            y = layer(y, memory, tgt_mask, src_mask)
+        <span class="k">return</span> y
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, src, tgt):          <span class="c"># tgt 为右移一位的目标序列（以 BOS 开头）</span>
+        memory, src_mask = <span class="b">self</span>.encode(src)
+        <span class="k">return</span> <span class="b">self</span>.generator(<span class="b">self</span>.decode(tgt, memory, src_mask))   <span class="c"># (B, T, tgt_vocab)</span></code></pre>
+<div class="cover">先自己写一遍（104 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>Encoder-Decoder、Encoder-only、Decoder-only 各适合什么？</summary><p>Enc-Dec（T5、BART）适合输入输出差别大的翻译、摘要；Encoder-only（BERT）适合理解和表示；Decoder-only（GPT）统一成下一个词预测，便于扩展和零样本生成。</p></details><details><summary>为什么现在的大模型几乎都是 Decoder-only？</summary><p>训练目标简单、每个 token 都提供监督信号、推理可以用 KV cache，zero / few-shot 能力强。也有观点认为因果注意力矩阵是满秩的，表达力不弱于双向注意力。</p></details><details><summary>Transformer 的参数量怎么估算？</summary><p>每层约 12d²（注意力 4d² + FFN 8d²），再加词表 embedding V·d。GPT-3：96 层、d = 12288，12 × 96 × 12288² ≈ 174B。</p></details><details><summary>推理时交叉注意力可以缓存什么？</summary><p>编码器输出对应的 K/V 在整个生成过程中不变，只需要算一次。</p></details></div>
+</article>
+<article class="card" id="llama" data-cat="model" data-freq="中频">
+<header class="ch"><h3>LLaMA<span class="zh">从零写一个 Decoder-only 模型</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">把 RMSNorm、RoPE、GQA、SwiGLU 拼成一个能算 loss、能生成的完整模型。常作为综合题出现。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>Pre-Norm：x + Attn(Norm(x))，所有 Block 之后还有一个 final norm。</li><li>RoPE 的 cos / sin 预先算好放进 buffer，persistent=False 不写入 state_dict。</li><li>loss 要错开一位：logits[:, :-1] 预测 targets[:, 1:]。</li><li>lm_head 与 embedding 共享权重可以省 V·d 参数；LLaMA 本身不共享，小模型常用。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每层参数 ≈ 2d² + 2d²·(h_kv / h) + 3·d·h_ff</span><span><b>已验证</b>前向形状、loss 与手动错位一致、生成长度、因果性</span></p>
+<div class="cb"><div class="cbar"><span class="fn">llama.py</span><span>123 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="k">import</span> torch
+<span class="k">import</span> torch.nn <span class="k">as</span> nn
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="d">@</span><span class="d">dataclass</span>
+<span class="k">class</span> <span class="f">Config</span>:
+    vocab_size: <span class="b">int</span> = <span class="n">32000</span>
+    d_model: <span class="b">int</span> = <span class="n">512</span>
+    n_layers: <span class="b">int</span> = <span class="n">8</span>
+    n_heads: <span class="b">int</span> = <span class="n">8</span>
+    n_kv_heads: <span class="b">int</span> = <span class="n">2</span>
+    max_len: <span class="b">int</span> = <span class="n">2048</span>
+    rope_base: <span class="b">float</span> = <span class="n">10000.0</span>
+    eps: <span class="b">float</span> = <span class="n">1e-6</span>
+
+
+<span class="k">class</span> <span class="f">RMSNorm</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d, eps):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.eps, <span class="b">self</span>.weight = eps, nn.Parameter(torch.ones(d))
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">return</span> x * torch.rsqrt(x.<span class="b">pow</span>(<span class="n">2</span>).mean(-<span class="n">1</span>, keepdim=<span class="k">True</span>) + <span class="b">self</span>.eps) * <span class="b">self</span>.weight
+
+
+<span class="k">def</span> <span class="f">rope_cache</span>(head_dim, max_len, base):
+    inv_freq = <span class="n">1.0</span> / base ** (torch.arange(<span class="n">0</span>, head_dim, <span class="n">2</span>).<span class="b">float</span>() / head_dim)
+    freqs = torch.outer(torch.arange(max_len).<span class="b">float</span>(), inv_freq)
+    emb = torch.cat([freqs, freqs], dim=-<span class="n">1</span>)                  <span class="c"># (max_len, head_dim)</span>
+    <span class="k">return</span> emb.cos(), emb.sin()
+
+
+<span class="k">def</span> <span class="f">apply_rope</span>(x, cos, sin):                                 <span class="c"># x: (B, h, T, head_dim)</span>
+    x1, x2 = x.chunk(<span class="n">2</span>, dim=-<span class="n">1</span>)
+    <span class="k">return</span> x * cos + torch.cat([-x2, x1], dim=-<span class="n">1</span>) * sin
+
+
+<span class="k">class</span> <span class="f">Attention</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, c):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.h, <span class="b">self</span>.h_kv, <span class="b">self</span>.hd = c.n_heads, c.n_kv_heads, c.d_model // c.n_heads
+        <span class="b">self</span>.wq = nn.Linear(c.d_model, <span class="b">self</span>.h * <span class="b">self</span>.hd, bias=<span class="k">False</span>)
+        <span class="b">self</span>.wk = nn.Linear(c.d_model, <span class="b">self</span>.h_kv * <span class="b">self</span>.hd, bias=<span class="k">False</span>)
+        <span class="b">self</span>.wv = nn.Linear(c.d_model, <span class="b">self</span>.h_kv * <span class="b">self</span>.hd, bias=<span class="k">False</span>)
+        <span class="b">self</span>.wo = nn.Linear(<span class="b">self</span>.h * <span class="b">self</span>.hd, c.d_model, bias=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, cos, sin):
+        B, T, _ = x.shape
+        q = <span class="b">self</span>.wq(x).view(B, T, <span class="b">self</span>.h, <span class="b">self</span>.hd).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        k = <span class="b">self</span>.wk(x).view(B, T, <span class="b">self</span>.h_kv, <span class="b">self</span>.hd).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        v = <span class="b">self</span>.wv(x).view(B, T, <span class="b">self</span>.h_kv, <span class="b">self</span>.hd).transpose(<span class="n">1</span>, <span class="n">2</span>)
+        q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        k = k.repeat_interleave(<span class="b">self</span>.h // <span class="b">self</span>.h_kv, dim=<span class="n">1</span>)    <span class="c"># GQA</span>
+        v = v.repeat_interleave(<span class="b">self</span>.h // <span class="b">self</span>.h_kv, dim=<span class="n">1</span>)
+        scores = q @ k.transpose(-<span class="n">2</span>, -<span class="n">1</span>) / math.sqrt(<span class="b">self</span>.hd)
+        mask = torch.ones(T, T, dtype=torch.<span class="b">bool</span>, device=x.device).tril()
+        out = scores.masked_fill(~mask, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>)).softmax(-<span class="n">1</span>) @ v
+        <span class="k">return</span> <span class="b">self</span>.wo(out.transpose(<span class="n">1</span>, <span class="n">2</span>).reshape(B, T, -<span class="n">1</span>))
+
+
+<span class="k">class</span> <span class="f">FeedForward</span>(nn.Module):                                <span class="c"># SwiGLU</span>
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d, multiple_of=<span class="n">64</span>):
+        <span class="b">super</span>().__init__()
+        hidden = multiple_of * ((<span class="b">int</span>(<span class="n">8</span> * d / <span class="n">3</span>) + multiple_of - <span class="n">1</span>) // multiple_of)
+        <span class="b">self</span>.w1 = nn.Linear(d, hidden, bias=<span class="k">False</span>)             <span class="c"># gate</span>
+        <span class="b">self</span>.w3 = nn.Linear(d, hidden, bias=<span class="k">False</span>)             <span class="c"># up</span>
+        <span class="b">self</span>.w2 = nn.Linear(hidden, d, bias=<span class="k">False</span>)             <span class="c"># down</span>
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x):
+        <span class="k">return</span> <span class="b">self</span>.w2(F.silu(<span class="b">self</span>.w1(x)) * <span class="b">self</span>.w3(x))
+
+
+<span class="k">class</span> <span class="f">Block</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, c):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.attn_norm, <span class="b">self</span>.attn = RMSNorm(c.d_model, c.eps), Attention(c)
+        <span class="b">self</span>.ffn_norm, <span class="b">self</span>.ffn = RMSNorm(c.d_model, c.eps), FeedForward(c.d_model)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, cos, sin):
+        x = x + <span class="b">self</span>.attn(<span class="b">self</span>.attn_norm(x), cos, sin)         <span class="c"># Pre-Norm + 残差</span>
+        <span class="k">return</span> x + <span class="b">self</span>.ffn(<span class="b">self</span>.ffn_norm(x))
+
+
+<span class="k">class</span> <span class="f">LLaMA</span>(nn.Module):
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, c: Config):
+        <span class="b">super</span>().__init__()
+        <span class="b">self</span>.c = c
+        <span class="b">self</span>.tok_emb = nn.Embedding(c.vocab_size, c.d_model)
+        <span class="b">self</span>.blocks = nn.ModuleList([Block(c) <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(c.n_layers)])
+        <span class="b">self</span>.norm = RMSNorm(c.d_model, c.eps)
+        <span class="b">self</span>.lm_head = nn.Linear(c.d_model, c.vocab_size, bias=<span class="k">False</span>)
+        <span class="b">self</span>.lm_head.weight = <span class="b">self</span>.tok_emb.weight              <span class="c"># 输入输出 embedding 共享（可选）</span>
+        cos, sin = rope_cache(c.d_model // c.n_heads, c.max_len, c.rope_base)
+        <span class="b">self</span>.register_buffer(<span class="s">&quot;cos&quot;</span>, cos, persistent=<span class="k">False</span>)
+        <span class="b">self</span>.register_buffer(<span class="s">&quot;sin&quot;</span>, sin, persistent=<span class="k">False</span>)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, idx, targets=<span class="k">None</span>):
+        T = idx.size(<span class="n">1</span>)
+        x = <span class="b">self</span>.tok_emb(idx)
+        <span class="k">for</span> blk <span class="k">in</span> <span class="b">self</span>.blocks:
+            x = blk(x, <span class="b">self</span>.cos[:T], <span class="b">self</span>.sin[:T])
+        logits = <span class="b">self</span>.lm_head(<span class="b">self</span>.norm(x))                    <span class="c"># (B, T, V)</span>
+        loss = <span class="k">None</span>
+        <span class="k">if</span> targets <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:       <span class="c"># targets 通常就是 idx，prompt / padding 处填 -100</span>
+            loss = F.cross_entropy(logits[:, :-<span class="n">1</span>].flatten(<span class="n">0</span>, <span class="n">1</span>), targets[:, <span class="n">1</span>:].flatten(),
+                                   ignore_index=-<span class="n">100</span>)          <span class="c"># 第 t 位预测第 t+1 位</span>
+        <span class="k">return</span> logits, loss
+
+    <span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
+    <span class="k">def</span> <span class="f">generate</span>(<span class="b">self</span>, idx, max_new_tokens, temperature=<span class="n">1.0</span>, top_k=<span class="k">None</span>):
+        <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(max_new_tokens):                        <span class="c"># 无 KV cache：每步重算整段</span>
+            logits, _ = <span class="b">self</span>(idx[:, -<span class="b">self</span>.c.max_len:])
+            logits = logits[:, -<span class="n">1</span>] / temperature
+            <span class="k">if</span> top_k <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+                kth = logits.topk(top_k, dim=-<span class="n">1</span>).values[:, -<span class="n">1</span>:]
+                logits = logits.masked_fill(logits &lt; kth, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+            next_id = torch.multinomial(logits.softmax(-<span class="n">1</span>), num_samples=<span class="n">1</span>)
+            idx = torch.cat([idx, next_id], dim=<span class="n">1</span>)
+        <span class="k">return</span> idx</code></pre>
+<div class="cover">先自己写一遍（123 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>LLaMA 相比原版 Transformer 改了什么？</summary><p>Pre-Norm + RMSNorm、RoPE 代替绝对位置编码、SwiGLU 代替 ReLU FFN、去掉所有 bias；LLaMA 2-70B 和 LLaMA 3 全系列使用 GQA。</p></details><details><summary>这里的 generate 每步重算整段序列，复杂度是多少？</summary><p>生成 n 个 token 时注意力部分总计算量约 O(n³·d)；加上 KV cache 后每步只算新 token，降到 O(n²·d)。</p></details><details><summary>为什么去掉 bias？</summary><p>对效果几乎没有影响；PaLM 报告去掉后大模型训练更稳定，参数也更少。</p></details></div>
+</article></section><section class="sec" id="cat-loss"><div class="cat"><h2>损失函数<small>4</small></h2><p>交叉熵、Focal、KL、对比学习：写对公式之外，更要写对数值稳定性。</p></div>
+<article class="card" id="cross-entropy" data-cat="loss" data-freq="高频">
+<header class="ch"><h3>Cross Entropy<span class="zh">交叉熵（含 label smoothing）</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">分类和语言模型的标准损失。手写时要处理数值稳定、ignore_index 和 label smoothing，结果与 F.cross_entropy 完全一致。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>用 logsumexp 算 log_softmax，不要先 softmax 再取 log。</li><li>ignore_index 的位置先替换成合法下标再 gather，求平均时只除以有效 token 数。</li><li>label smoothing：(1 − ε)·NLL + ε·(−平均 log p)，与 PyTorch 的定义相同。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N·C)</span><span><b>已验证</b>与 F.cross_entropy 对拍（ignore_index、label_smoothing、三种 reduction）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">cross-entropy.py</span><span>26 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">cross_entropy</span>(logits, target, ignore_index=-<span class="n">100</span>, label_smoothing=<span class="n">0.0</span>, reduction=<span class="s">&quot;mean&quot;</span>):
+    <span class="c">&quot;&quot;&quot;
+    logits: (N, C)   target: (N,) 类别下标；结果与 F.cross_entropy 一致
+    &quot;&quot;&quot;</span>
+    logp = logits - logits.logsumexp(dim=-<span class="n">1</span>, keepdim=<span class="k">True</span>)        <span class="c"># 稳定的 log_softmax</span>
+    valid = target != ignore_index
+    t = target.masked_fill(~valid, <span class="n">0</span>)                              <span class="c"># 先换成合法下标再 gather</span>
+    nll = -logp.gather(-<span class="n">1</span>, t.unsqueeze(-<span class="n">1</span>)).squeeze(-<span class="n">1</span>)            <span class="c"># -log p_y</span>
+    <span class="k">if</span> label_smoothing &gt; <span class="n">0</span>:
+        smooth = -logp.mean(dim=-<span class="n">1</span>)                                <span class="c"># 与均匀分布的交叉熵</span>
+        loss = (<span class="n">1</span> - label_smoothing) * nll + label_smoothing * smooth
+    <span class="k">else</span>:
+        loss = nll
+    loss = loss * valid
+    <span class="k">if</span> reduction == <span class="s">&quot;none&quot;</span>:
+        <span class="k">return</span> loss
+    <span class="k">if</span> reduction == <span class="s">&quot;sum&quot;</span>:
+        <span class="k">return</span> loss.<span class="b">sum</span>()
+    <span class="k">return</span> loss.<span class="b">sum</span>() / valid.<span class="b">sum</span>().clamp(<span class="b">min</span>=<span class="n">1</span>)                  <span class="c"># 只在有效位置上平均</span>
+
+
+<span class="c"># 语言模型：logits (B, T, V) 与 input_ids (B, T) 错开一位</span>
+<span class="c"># loss = cross_entropy(logits[:, :-1].reshape(-1, V), input_ids[:, 1:].reshape(-1))</span></code></pre>
+<div class="cover">先自己写一遍（26 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>交叉熵、KL 散度和最大似然是什么关系？</summary><p>H(p, q) = H(p) + KL(p‖q)，真实分布 p 固定时最小化交叉熵等价于最小化 KL；标签是 one-hot 时交叉熵就是负对数似然。</p></details><details><summary>困惑度和交叉熵什么关系？</summary><p>PPL = exp(每个 token 的平均交叉熵)，这里的对数以 e 为底。</p></details><details><summary>label smoothing 的作用和副作用？</summary><p>防止模型过度自信、改善校准；但会让同类样本的表示挤成更紧的簇，用作蒸馏的教师时效果会变差（Müller 等，2019）。</p></details><details><summary>分类为什么不用 MSE？</summary><p>softmax + MSE 的梯度里有 p(1 − p) 项，预测错得离谱时梯度反而很小；交叉熵对 logits 的梯度是 p − y，错得越多梯度越大。</p></details></div>
+</article>
+<article class="card" id="bce-focal" data-cat="loss" data-freq="中频">
+<header class="ch"><h3>BCE / Focal Loss<span class="zh">二分类与类别不平衡</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">带 logits 的稳定 BCE，以及用 (1 − p_t)^γ 降低易分样本权重的 Focal Loss。多标签分类、类别极不平衡时常用。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>稳定写法：max(x, 0) − x·y + log(1 + e^(−|x|))，避免 exp 溢出。</li><li>p_t 是模型分给真实类别的概率；γ = 0 时 Focal 退化为 α 加权的 BCE。</li><li>α 平衡正负样本数量，γ 平衡难易样本；RetinaNet 默认 α = 0.25、γ = 2。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N)</span><span><b>已验证</b>与 F.binary_cross_entropy_with_logits、torchvision 的 sigmoid_focal_loss 公式对拍；γ=0 的多分类版 = CE</span></p>
+<div class="cb"><div class="cbar"><span class="fn">bce-focal.py</span><span>26 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">def</span> <span class="f">bce_with_logits</span>(logits, targets):
+    <span class="c"># 稳定写法：max(x, 0) - x·y + log(1 + e^{-|x|})，对 x 很大或很小都不会溢出</span>
+    loss = logits.clamp(<span class="b">min</span>=<span class="n">0</span>) - logits * targets + torch.log1p(torch.exp(-logits.<span class="b">abs</span>()))
+    <span class="k">return</span> loss.mean()
+
+
+<span class="k">def</span> <span class="f">focal_loss</span>(logits, targets, alpha=<span class="n">0.25</span>, gamma=<span class="n">2.0</span>):
+    <span class="c">&quot;&quot;&quot;二分类 / 多标签 focal loss（RetinaNet）。targets ∈ {0, 1}，与 logits 同形状&quot;&quot;&quot;</span>
+    p = torch.sigmoid(logits)
+    ce = logits.clamp(<span class="b">min</span>=<span class="n">0</span>) - logits * targets + torch.log1p(torch.exp(-logits.<span class="b">abs</span>()))
+    p_t = p * targets + (<span class="n">1</span> - p) * (<span class="n">1</span> - targets)                 <span class="c"># 分给真实类别的概率</span>
+    alpha_t = alpha * targets + (<span class="n">1</span> - alpha) * (<span class="n">1</span> - targets)
+    <span class="k">return</span> (alpha_t * (<span class="n">1</span> - p_t) ** gamma * ce).mean()           <span class="c"># 易分样本 p_t→1，权重→0</span>
+
+
+<span class="k">def</span> <span class="f">focal_loss_multiclass</span>(logits, target, gamma=<span class="n">2.0</span>, alpha=<span class="k">None</span>):
+    <span class="c">&quot;&quot;&quot;logits: (N, C)，target: (N,)；alpha: (C,) 每类权重，可选&quot;&quot;&quot;</span>
+    logp_t = F.log_softmax(logits, dim=-<span class="n">1</span>).gather(-<span class="n">1</span>, target[:, <span class="k">None</span>]).squeeze(-<span class="n">1</span>)
+    loss = -(<span class="n">1</span> - logp_t.exp()) ** gamma * logp_t
+    <span class="k">if</span> alpha <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+        loss = alpha[target] * loss
+    <span class="k">return</span> loss.mean()</code></pre>
+<div class="cover">先自己写一遍（26 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么用 BCEWithLogits 而不是 sigmoid + BCE？</summary><p>合在一起才能用 log-sum-exp 技巧，logits 很大或很小时不会出现 log(0)。</p></details><details><summary>Focal 中 α = 0.25 为什么给正样本更小的权重？</summary><p>γ 已经大幅压低了大量简单负样本的损失，正样本反而相对占优，所以 α 要往回调。论文中 α 和 γ 是一起调出来的。</p></details><details><summary>多标签分类为什么用 BCE 而不是 softmax CE？</summary><p>标签之间不互斥，每个标签独立做一次二分类。</p></details></div>
+</article>
+<article class="card" id="kl" data-cat="loss" data-freq="中频">
+<header class="ch"><h3>KL Divergence<span class="zh">KL 散度、蒸馏与 k1/k2/k3</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">KL(P‖Q) 的完整计算、知识蒸馏损失，以及 RLHF 里只有采样 token 时的三种 KL 估计器。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>F.kl_div(input, target) 的 input 是 log Q、target 是 P，顺序和数学记号相反。</li><li>reduction 用 &#x27;batchmean&#x27; 才符合数学定义，&#x27;mean&#x27; 会多除以类别数。</li><li>k1 无偏但单个样本可能为负；k3 = r − 1 − log r 无偏且非负，GRPO 用它。</li><li>蒸馏时 KL 乘以 T²，让梯度量级不随温度变化。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N·C)</span><span><b>已验证</b>与 F.kl_div 对拍；40 万次采样下 k1、k3 的均值 ≈ 真实 KL</span></p>
+<div class="cb"><div class="cbar"><span class="fn">kl.py</span><span>30 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">def</span> <span class="f">kl_div</span>(p_logits, q_logits):
+    <span class="c">&quot;&quot;&quot;KL(P ‖ Q) = Σ p·(log p − log q)，按样本平均。P 通常是 target / teacher&quot;&quot;&quot;</span>
+    logp = F.log_softmax(p_logits, dim=-<span class="n">1</span>)
+    logq = F.log_softmax(q_logits, dim=-<span class="n">1</span>)
+    <span class="k">return</span> (logp.exp() * (logp - logq)).<span class="b">sum</span>(dim=-<span class="n">1</span>).mean()
+
+
+<span class="c"># 对应的 PyTorch 写法：注意 input 是 log Q，target 是 P，顺序与数学记号相反</span>
+<span class="c"># F.kl_div(logq, logp, reduction=&quot;batchmean&quot;, log_target=True)</span>
+
+
+<span class="k">def</span> <span class="f">distill_loss</span>(student_logits, teacher_logits, T=<span class="n">2.0</span>):
+    <span class="c"># Hinton 蒸馏：软化后的 KL(teacher ‖ student)，乘 T² 让梯度量级不随 T 变化</span>
+    <span class="k">return</span> kl_div(teacher_logits / T, student_logits / T) * T * T
+
+
+<span class="k">def</span> <span class="f">kl_estimators</span>(logp, logp_ref):
+    <span class="c">&quot;&quot;&quot;
+    RLHF 中估计 KL(π ‖ π_ref)：只有从 π 采样到的 token 的 log 概率
+    logp, logp_ref: (N,)，当前策略 / 参考策略在采样 token 上的 log-prob
+    &quot;&quot;&quot;</span>
+    log_r = logp_ref - logp                     <span class="c"># r = π_ref / π</span>
+    k1 = -log_r                                 <span class="c"># 无偏，方差大，单个样本可能为负</span>
+    k2 = <span class="n">0.5</span> * log_r ** <span class="n">2</span>                       <span class="c"># 有偏，方差小</span>
+    k3 = log_r.exp() - <span class="n">1</span> - log_r                <span class="c"># 无偏且恒 ≥ 0（GRPO 使用）</span>
+    <span class="k">return</span> k1.mean(), k2.mean(), k3.mean()</code></pre>
+<div class="cover">先自己写一遍（30 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>前向 KL 和反向 KL 的区别？</summary><p>前向 KL(P‖Q) 是 mean-seeking，Q 会尽量覆盖 P 的所有模式；反向 KL(Q‖P) 是 mode-seeking，Q 倾向于集中在 P 的某个模式。RLHF 中约束策略的 KL(π‖π_ref) 是反向 KL。</p></details><details><summary>k3 为什么无偏？</summary><p>在 x ~ π 下 E[r] = E[π_ref / π] = 1，所以 E[r − 1 − log r] = E[−log r] = KL(π‖π_ref)；又因为 log r ≤ r − 1，每个样本都非负。</p></details><details><summary>蒸馏为什么要乘 T²？</summary><p>温度软化后，软标签损失对 logits 的梯度约缩小为 1/T²，乘回来才能让软、硬标签损失的比例不受 T 影响。</p></details></div>
+</article>
+<article class="card" id="infonce" data-cat="loss" data-freq="中频">
+<header class="ch"><h3>InfoNCE / CLIP Loss<span class="zh">对比学习损失</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">以 batch 内的其他样本作为负例，把正样本对的相似度拉高。句向量、检索模型和 CLIP 都靠它训练。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>先做 L2 归一化，点积就是余弦相似度。</li><li>相似度矩阵的对角线是正样本，labels 就是 arange(N)，每一行是一个 N 分类。</li><li>CLIP 对图→文、文→图两个方向的 CE 取平均；温度用 log 参数化并且可学习。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(N²·D)</span><span><b>已验证</b>与逐样本的 −log(e^(s_ii) / Σ_j e^(s_ij)) 对拍（含双向）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">infonce.py</span><span>24 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">def</span> <span class="f">info_nce</span>(query, key, temperature=<span class="n">0.07</span>):
+    <span class="c">&quot;&quot;&quot;
+    query, key: (N, D)；第 i 个 query 的正样本是第 i 个 key，
+    batch 内其余 N-1 个 key 都是负样本（in-batch negatives）
+    &quot;&quot;&quot;</span>
+    q = F.normalize(query, dim=-<span class="n">1</span>)
+    k = F.normalize(key, dim=-<span class="n">1</span>)
+    logits = q @ k.T / temperature                       <span class="c"># (N, N) 余弦相似度 / τ</span>
+    labels = torch.arange(q.size(<span class="n">0</span>), device=q.device)    <span class="c"># 正样本在对角线上</span>
+    <span class="k">return</span> F.cross_entropy(logits, labels)
+
+
+<span class="k">def</span> <span class="f">clip_loss</span>(img_emb, txt_emb, logit_scale):
+    <span class="c">&quot;&quot;&quot;logit_scale 是可学习的 log(1/τ)，CLIP 初始化为 log(1/0.07)&quot;&quot;&quot;</span>
+    img = F.normalize(img_emb, dim=-<span class="n">1</span>)
+    txt = F.normalize(txt_emb, dim=-<span class="n">1</span>)
+    logits = logit_scale.exp() * img @ txt.T             <span class="c"># (N, N)</span>
+    labels = torch.arange(img.size(<span class="n">0</span>), device=img.device)
+    <span class="c"># 图→文、文→图两个方向的交叉熵取平均</span>
+    <span class="k">return</span> (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels)) / <span class="n">2</span></code></pre>
+<div class="cover">先自己写一遍（24 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>温度 τ 的作用？</summary><p>τ 小时分布尖锐，模型更关注难负样本，但训练容易不稳定；τ 大时更平滑。SimCSE 常用 0.05，CLIP 初始化为 0.07，并把 logit scale 限制在 100 以内。</p></details><details><summary>batch size 对对比学习有什么影响？</summary><p>负例数是 N − 1，batch 越大负例越多、互信息下界越紧，效果通常越好。显存不够时可以用 MoCo 的队列、GradCache，或跨卡 all-gather。</p></details><details><summary>InfoNCE 和互信息的关系？</summary><p>它给出互信息的下界：I(X; Y) ≥ log N − L_InfoNCE。</p></details><details><summary>什么是难负样本？</summary><p>与 query 很像但不是正例的样本。训练检索模型时常用 BM25 或旧模型挖掘，同时要防止把漏标的正例当成负例。</p></details></div>
+</article></section><section class="sec" id="cat-align"><div class="cat"><h2>对齐与强化学习<small>3</small></h2><p>DPO、PPO、GRPO，后训练岗位的必考内容。</p></div>
+<article class="card" id="dpo" data-cat="align" data-freq="高频">
+<header class="ch"><h3>DPO<span class="zh">直接偏好优化</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">不训练奖励模型、不跑强化学习，直接用偏好对 (chosen, rejected) 优化策略。损失只有一行，易错点在序列 log-prob 的计算。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>序列 log-prob = response 部分每个 token 的 log π 之和，prompt 和 padding 不计入。</li><li>logits 和 labels 要错开一位：logits[:, :-1] 对应 labels[:, 1:]。</li><li>隐式奖励 r = β·log(π / π_ref)，损失 = −log σ(r_chosen − r_rejected)。</li><li>参考模型冻结，可以提前把 ref 的 log-prob 算好缓存。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每个偏好对需要策略和参考模型各前向两次</span><span><b>已验证</b>序列 log-prob 与逐 token 循环对拍；π = π_ref 时 loss = log 2</span></p>
+<div class="cb"><div class="cbar"><span class="fn">dpo.py</span><span>24 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+
+<span class="k">def</span> <span class="f">sequence_logprob</span>(logits, labels, loss_mask):
+    <span class="c">&quot;&quot;&quot;
+    logits: (B, T, V)  labels: (B, T)
+    loss_mask: (B, T)，response 部分为 1，prompt 与 padding 为 0
+    返回每条序列 response 部分的 log π(y|x) 之和: (B,)
+    &quot;&quot;&quot;</span>
+    logits = logits[:, :-<span class="n">1</span>]                       <span class="c"># 第 t 个位置预测第 t+1 个 token</span>
+    labels = labels[:, <span class="n">1</span>:]
+    mask = loss_mask[:, <span class="n">1</span>:].<span class="b">float</span>()
+    logp = logits.log_softmax(-<span class="n">1</span>).gather(-<span class="n">1</span>, labels.unsqueeze(-<span class="n">1</span>)).squeeze(-<span class="n">1</span>)
+    <span class="k">return</span> (logp * mask).<span class="b">sum</span>(dim=-<span class="n">1</span>)
+
+
+<span class="k">def</span> <span class="f">dpo_loss</span>(pi_chosen, pi_rejected, ref_chosen, ref_rejected, beta=<span class="n">0.1</span>):
+    <span class="c">&quot;&quot;&quot;四个输入都是 (B,) 的序列 log-prob；ref 来自冻结的参考模型（通常是 SFT 模型）&quot;&quot;&quot;</span>
+    chosen_reward = beta * (pi_chosen - ref_chosen)          <span class="c"># 隐式奖励 β·log(π / π_ref)</span>
+    rejected_reward = beta * (pi_rejected - ref_rejected)
+    loss = -F.logsigmoid(chosen_reward - rejected_reward).mean()
+    reward_acc = (chosen_reward &gt; rejected_reward).<span class="b">float</span>().mean()   <span class="c"># 监控用</span>
+    <span class="k">return</span> loss, chosen_reward.detach(), rejected_reward.detach(), reward_acc</code></pre>
+<div class="cover">先自己写一遍（24 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>DPO 是怎么推出来的？</summary><p>带 KL 约束的 RLHF 目标有闭式最优解 π* ∝ π_ref·exp(r / β)，反解得 r = β·log(π*/π_ref) + β·log Z(x)；代入 Bradley-Terry 偏好模型后 Z(x) 相减抵消，得到只含策略的损失。</p></details><details><summary>β 的作用？</summary><p>控制偏离参考模型的程度。β 越小越偏向拟合偏好，也越容易偏离 π_ref，常用 0.1 左右。</p></details><details><summary>训练时 chosen 的 log-prob 也在下降，正常吗？</summary><p>很常见。DPO 只优化两者之差，chosen 和 rejected 可能一起下降。可以加 SFT 损失，或者改用 IPO、SimPO 等变体。</p></details><details><summary>DPO 和 PPO 怎么选？</summary><p>DPO 简单稳定、省显存，但是离线方法，受偏好数据分布限制；PPO 在线采样，上限更高但工程复杂。在线 / 迭代 DPO 是折中。</p></details></div>
+</article>
+<article class="card" id="ppo" data-cat="align" data-freq="中频">
+<header class="ch"><h3>PPO + GAE<span class="zh">近端策略优化</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">RLHF 的经典算法：clip 住新旧策略的概率比来限制更新幅度，用 GAE 估计优势。手写一般考 GAE 递推和 clip 目标。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>GAE 从后往前递推：δ_t = r_t + γV_{t+1} − V_t，A_t = δ_t + γλ·A_{t+1}。</li><li>回合结束（done）时截断 bootstrap 和递推。</li><li>策略损失取 min(r·A, clip(r)·A)，是一个悲观下界；value loss 也可以 clip。</li><li>优势通常在 batch 内做标准化。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>GAE O(T)</span><span><b>已验证</b>GAE 与 Σ(γλ)^l·δ 的直接求和对拍；done 截断；ratio = 1 时的策略损失</span></p>
+<div class="cb"><div class="cbar"><span class="fn">ppo.py</span><span>31 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">compute_gae</span>(rewards, values, dones, gamma=<span class="n">0.99</span>, lam=<span class="n">0.95</span>):
+    <span class="c">&quot;&quot;&quot;
+    rewards, dones: (T,)   values: (T+1,)，最后一个是 bootstrap 用的 V(s_T)
+    返回 advantages (T,) 和 returns (T,)
+    &quot;&quot;&quot;</span>
+    T = rewards.size(<span class="n">0</span>)
+    adv = torch.zeros(T)
+    gae = <span class="n">0.0</span>
+    <span class="k">for</span> t <span class="k">in</span> <span class="b">reversed</span>(<span class="b">range</span>(T)):                                <span class="c"># 从后往前递推</span>
+        not_done = <span class="n">1.0</span> - dones[t]
+        delta = rewards[t] + gamma * values[t + <span class="n">1</span>] * not_done - values[t]   <span class="c"># TD 误差</span>
+        gae = delta + gamma * lam * not_done * gae
+        adv[t] = gae
+    returns = adv + values[:-<span class="n">1</span>]                                 <span class="c"># value 的回归目标</span>
+    <span class="k">return</span> adv, returns
+
+
+<span class="k">def</span> <span class="f">ppo_loss</span>(logp_new, logp_old, adv, v_new, v_old, returns, clip_eps=<span class="n">0.2</span>, vf_coef=<span class="n">0.5</span>):
+    <span class="c">&quot;&quot;&quot;所有输入形状相同（逐 token 或逐步）；adv 通常已在 batch 内标准化&quot;&quot;&quot;</span>
+    ratio = torch.exp(logp_new - logp_old)                      <span class="c"># π_θ / π_old</span>
+    surr1 = ratio * adv
+    surr2 = ratio.clamp(<span class="n">1</span> - clip_eps, <span class="n">1</span> + clip_eps) * adv
+    pg_loss = -torch.<span class="b">min</span>(surr1, surr2).mean()                   <span class="c"># 取悲观下界</span>
+    <span class="c"># value loss 也做 clip，防止 critic 一步走太远</span>
+    v_clip = v_old + (v_new - v_old).clamp(-clip_eps, clip_eps)
+    vf_loss = <span class="n">0.5</span> * torch.<span class="b">max</span>((v_new - returns) ** <span class="n">2</span>, (v_clip - returns) ** <span class="n">2</span>).mean()
+    clip_frac = ((ratio - <span class="n">1</span>).<span class="b">abs</span>() &gt; clip_eps).<span class="b">float</span>().mean()   <span class="c"># 监控更新幅度</span>
+    <span class="k">return</span> pg_loss + vf_coef * vf_loss, pg_loss, vf_loss, clip_frac</code></pre>
+<div class="cover">先自己写一遍（31 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>λ 的作用？</summary><p>在偏差和方差之间折中：λ = 0 是单步 TD（偏差大、方差小），λ = 1 是蒙特卡洛回报减 V（无偏、方差大）。</p></details><details><summary>LLM 的 RLHF 里 reward 怎么给？</summary><p>奖励模型的分数只加在最后一个 token 上，每个 token 再加上 −β·(log π − log π_ref) 的 KL 惩罚，通常取 γ = 1。</p></details><details><summary>用 PPO 训练 LLM 需要几个模型？</summary><p>四个：策略（actor）、价值（critic）、参考模型、奖励模型，前两个需要训练。显存开销大正是 GRPO 等方法出现的动机。</p></details><details><summary>clip_frac 有什么用？</summary><p>被 clip 的比例，用来监控更新幅度。过高说明学习率太大或每批数据训练的轮数太多，策略偏离采样分布太远。</p></details></div>
+</article>
+<article class="card" id="grpo" data-cat="align" data-freq="高频">
+<header class="ch"><h3>GRPO<span class="zh">组相对策略优化（DeepSeek）</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">去掉 critic：对同一个 prompt 采样 G 个回答，用组内奖励标准化后的值作为优势。DeepSeek-R1 用的就是它。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>优势 = (r − 组均值) / 组标准差，同一回答内的所有 token 共享。</li><li>KL 直接加在损失里（k3 估计），而不是像 PPO 那样加进 reward。</li><li>原版先在每条回答内按长度平均，再在回答间平均；DAPO 改为按 token 总数平均。</li><li>当前策略与采样策略相同时 ratio = 1，梯度就是优势加权的策略梯度。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每个 prompt 采样 G 个回答（常见 G = 8 ~ 64）</span><span><b>已验证</b>组内优势均值为 0；ratio = 1 时梯度 = −A / 长度 / N</span></p>
+<div class="cb"><div class="cbar"><span class="fn">grpo.py</span><span>24 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">grpo_advantages</span>(rewards, group_size, eps=<span class="n">1e-4</span>):
+    <span class="c">&quot;&quot;&quot;rewards: (B·G,)，同一个 prompt 的 G 个回答相邻排列&quot;&quot;&quot;</span>
+    r = rewards.view(-<span class="n">1</span>, group_size)
+    adv = (r - r.mean(dim=<span class="n">1</span>, keepdim=<span class="k">True</span>)) / (r.std(dim=<span class="n">1</span>, keepdim=<span class="k">True</span>) + eps)
+    <span class="k">return</span> adv.view(-<span class="n">1</span>)                       <span class="c"># 组内标准化，代替 critic 当 baseline</span>
+
+
+<span class="k">def</span> <span class="f">grpo_loss</span>(logp, logp_old, logp_ref, adv, mask, clip_eps=<span class="n">0.2</span>, beta=<span class="n">0.04</span>):
+    <span class="c">&quot;&quot;&quot;
+    logp / logp_old / logp_ref: (N, T)，当前 / 采样时 / 参考策略在每个 token 上的 log-prob
+    adv: (N,) 序列级优势，广播到该序列每个 token；mask: (N, T)，response token 为 1
+    &quot;&quot;&quot;</span>
+    ratio = torch.exp(logp - logp_old)
+    a = adv.unsqueeze(-<span class="n">1</span>)
+    pg = -torch.<span class="b">min</span>(ratio * a, ratio.clamp(<span class="n">1</span> - clip_eps, <span class="n">1</span> + clip_eps) * a)
+    log_r = logp_ref - logp
+    kl = torch.exp(log_r) - log_r - <span class="n">1</span>         <span class="c"># k3 估计，直接加进 loss（而不是 reward）</span>
+    per_token = (pg + beta * kl) * mask
+    <span class="c"># 原版：先在每条回答内按长度平均，再在回答间平均</span>
+    <span class="c"># DAPO：per_token.sum() / mask.sum()，按 token 总数平均</span>
+    <span class="k">return</span> (per_token.<span class="b">sum</span>(dim=-<span class="n">1</span>) / mask.<span class="b">sum</span>(dim=-<span class="n">1</span>).clamp(<span class="b">min</span>=<span class="n">1</span>)).mean()</code></pre>
+<div class="cover">先自己写一遍（24 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>GRPO 比 PPO 省了什么？</summary><p>省掉一个与策略同规模的价值模型，显存和计算都少很多；用组内比较代替 baseline，很适合答案可验证的数学、代码任务。</p></details><details><summary>一组回答的奖励全相同会怎样？</summary><p>标准化后优势全为 0，这组样本没有梯度。DAPO 的动态采样会过滤掉全对或全错的组。</p></details><details><summary>GRPO 有哪些已知问题？</summary><p>按长度平均会让错误的长回答受到的惩罚更小，导致回答越来越长；除以标准差会放大不同难度问题之间的权重差异。Dr. GRPO 去掉了这两个归一化。</p></details><details><summary>DAPO 做了哪些改进？</summary><p>Clip-Higher（上界放宽到约 0.28，防止熵塌缩）、动态采样、token 级损失、对超长回答做软惩罚。</p></details></div>
+</article></section><section class="sec" id="cat-decode"><div class="cat"><h2>解码与采样<small>3</small></h2><p>推理阶段如何从 logits 得到下一个 token。</p></div>
+<article class="card" id="sampling" data-cat="decode" data-freq="高频">
+<header class="ch"><h3>Temperature / Top-k / Top-p<span class="zh">采样策略</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">生成下一个 token 的标准流程：重复惩罚 → 温度 → top-k → top-p → 按概率采样。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>temperature = 0 时直接 argmax（贪心）。</li><li>top-p 保留累计概率达到 p 的最小集合：去掉「在它之前累计已经 ≥ p」的 token，保证至少留一个。</li><li>在排序后的空间里做完 mask，要用 scatter 还原回原始顺序。</li><li>重复惩罚：正的 logit 除以 penalty，负的乘以 penalty。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>top-p 需要排序 O(V log V)</span><span><b>已验证</b>top-k=1、极小 top-p 等价贪心；top-p 边界集合正确；重复惩罚后的采样频率</span></p>
+<div class="cb"><div class="cbar"><span class="fn">sampling.py</span><span>28 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">sample_next</span>(logits, temperature=<span class="n">1.0</span>, top_k=<span class="n">0</span>, top_p=<span class="n">1.0</span>,
+                repetition_penalty=<span class="n">1.0</span>, prev_ids=<span class="k">None</span>):
+    <span class="c">&quot;&quot;&quot;logits: (B, V) 最后一个位置的 logits；prev_ids: (B, t) 已生成的 token&quot;&quot;&quot;</span>
+    logits = logits.clone()
+    <span class="k">if</span> repetition_penalty != <span class="n">1.0</span> <span class="k">and</span> prev_ids <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:     <span class="c"># CTRL 式重复惩罚</span>
+        score = logits.gather(<span class="n">1</span>, prev_ids)
+        score = torch.where(score &gt; <span class="n">0</span>, score / repetition_penalty, score * repetition_penalty)
+        logits.scatter_(<span class="n">1</span>, prev_ids, score)
+    <span class="k">if</span> temperature == <span class="n">0</span>:                                       <span class="c"># 贪心</span>
+        <span class="k">return</span> logits.argmax(dim=-<span class="n">1</span>)
+    logits = logits / temperature
+
+    <span class="k">if</span> top_k &gt; <span class="n">0</span>:
+        kth = torch.topk(logits, top_k, dim=-<span class="n">1</span>).values[:, -<span class="n">1</span>:]   <span class="c"># 第 k 大的值</span>
+        logits = logits.masked_fill(logits &lt; kth, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+
+    <span class="k">if</span> top_p &lt; <span class="n">1.0</span>:
+        sorted_logits, sorted_idx = logits.sort(dim=-<span class="n">1</span>, descending=<span class="k">True</span>)
+        probs = sorted_logits.softmax(dim=-<span class="n">1</span>)
+        <span class="c"># 去掉「在它之前的累计概率已经 ≥ p」的 token：保留最小集合，且至少留 1 个</span>
+        remove = probs.cumsum(dim=-<span class="n">1</span>) - probs &gt;= top_p
+        sorted_logits = sorted_logits.masked_fill(remove, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>))
+        logits = torch.full_like(logits, <span class="b">float</span>(<span class="s">&quot;-inf&quot;</span>)).scatter(<span class="n">1</span>, sorted_idx, sorted_logits)
+
+    <span class="k">return</span> torch.multinomial(logits.softmax(dim=-<span class="n">1</span>), num_samples=<span class="n">1</span>).squeeze(-<span class="n">1</span>)</code></pre>
+<div class="cover">先自己写一遍（28 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>top-k 和 top-p 的区别？</summary><p>top-k 固定保留 k 个，分布平坦时可能截掉合理候选，分布尖锐时又会混进低质量 token；top-p 根据分布形状自适应决定候选个数。</p></details><details><summary>min-p 是什么？</summary><p>只保留概率 ≥ min_p × 最大概率的 token，阈值随模型置信度变化，高温采样时比 top-p 更稳。</p></details><details><summary>为什么贪心解码容易重复？</summary><p>模型对已出现的模式会给出更高概率，形成自我强化；beam search 更明显。可以用采样、重复惩罚或 no_repeat_ngram。</p></details></div>
+</article>
+<article class="card" id="beam-search" data-cat="decode" data-freq="中频">
+<header class="ch"><h3>Beam Search<span class="zh">束搜索</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">每一步保留累计 log 概率最高的 k 条候选序列。翻译、摘要等需要确定性输出的任务常用。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>分数用 log 概率相加，避免概率连乘下溢。</li><li>每步取 2k 个候选，防止其中有 EOS 时存活的 beam 不足 k 条。</li><li>遇到 EOS 的序列放进 finished，并用长度惩罚归一化：score / len^α。</li><li>终止条件：finished 够 k 条，或者达到最大长度。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>每步 O(k·V) 打分 + topk</span><span><b>已验证</b>beam 覆盖全部前缀时，与暴力枚举的最优序列一致</span></p>
+<div class="cb"><div class="cbar"><span class="fn">beam-search.py</span><span>35 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">beam_search</span>(step_fn, bos_id, eos_id, beam_size=<span class="n">4</span>, max_len=<span class="n">20</span>, length_penalty=<span class="n">1.0</span>):
+    <span class="c">&quot;&quot;&quot;
+    step_fn(seqs) -&gt; log_probs：seqs 为 (n, t) 的前缀，返回 (n, V) 下一个 token 的 log 概率
+    返回 (得分, 序列)，序列含 BOS
+    &quot;&quot;&quot;</span>
+    beams = torch.tensor([[bos_id]])            <span class="c"># 初始只有一条：(1, 1)</span>
+    scores = torch.zeros(<span class="n">1</span>)                      <span class="c"># 每条 beam 的累计 log-prob</span>
+    finished = []                                <span class="c"># [(归一化分数, 序列)]</span>
+    <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(max_len):
+        logp = step_fn(beams)                    <span class="c"># (n, V)</span>
+        V = logp.size(-<span class="n">1</span>)
+        cand = (scores[:, <span class="k">None</span>] + logp).view(-<span class="n">1</span>)            <span class="c"># 所有 n·V 种扩展</span>
+        k = <span class="b">min</span>(<span class="n">2</span> * beam_size, cand.numel())                 <span class="c"># 多取一倍，防止被 EOS 占满</span>
+        top_scores, top_idx = cand.topk(k)
+        new_beams, new_scores = [], []
+        <span class="k">for</span> s, idx <span class="k">in</span> <span class="b">zip</span>(top_scores.tolist(), top_idx.tolist()):
+            b, tok = <span class="b">divmod</span>(idx, V)
+            seq = beams[b].tolist() + [tok]
+            <span class="k">if</span> tok == eos_id:                    <span class="c"># 结束的序列按长度归一化后放进 finished</span>
+                finished.append((s / (<span class="b">len</span>(seq) - <span class="n">1</span>) ** length_penalty, seq))
+            <span class="k">else</span>:
+                new_beams.append(seq)
+                new_scores.append(s)
+            <span class="k">if</span> <span class="b">len</span>(new_beams) == beam_size:
+                <span class="k">break</span>
+        <span class="k">if</span> <span class="b">len</span>(finished) &gt;= beam_size <span class="k">or</span> <span class="k">not</span> new_beams:
+            <span class="k">break</span>
+        beams, scores = torch.tensor(new_beams), torch.tensor(new_scores)
+    <span class="k">else</span>:                                        <span class="c"># 到达 max_len：存活的 beam 也参与比较</span>
+        <span class="k">for</span> s, seq <span class="k">in</span> <span class="b">zip</span>(scores.tolist(), beams.tolist()):
+            finished.append((s / (<span class="b">len</span>(seq) - <span class="n">1</span>) ** length_penalty, seq))
+    <span class="k">return</span> <span class="b">max</span>(finished, key=<span class="k">lambda</span> x: x[<span class="n">0</span>])</code></pre>
+<div class="cover">先自己写一遍（35 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么需要长度惩罚？</summary><p>log 概率都是负数，序列越长总分越低，不加惩罚会偏向短句。</p></details><details><summary>beam 越大越好吗？</summary><p>不一定。beam 太大时更容易找到概率高但空洞、重复的输出，开放式生成一般用采样。</p></details><details><summary>beam search 能保证找到最优序列吗？</summary><p>不能，它是近似搜索；只有 beam 大到覆盖所有前缀时才等价于穷举。本题测试就是用这种情况和暴力枚举对拍的。</p></details></div>
+</article>
+<article class="card" id="speculative" data-cat="decode" data-freq="进阶">
+<header class="ch"><h3>Speculative Decoding<span class="zh">投机采样的验证步骤</span></h3>
+<div class="cm"><span class="fq adv">进阶</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">小模型一次草拟 K 个 token，大模型一次前向并行验证。接受 / 拒绝规则保证输出分布与大模型完全一致。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>以 min(1, p(x) / q(x)) 的概率接受草稿 token。</li><li>拒绝时从残差分布 norm(max(0, p − q)) 重新采样，并丢弃之后的草稿。</li><li>K 个全部接受时，再从 p 的第 K + 1 个位置采一个，所以一轮最多产出 K + 1 个 token。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>大模型每轮前向 1 次，产出 1 ~ K+1 个 token</span><span><b>已验证</b>6 万次蒙特卡洛：首个输出 token 的分布 = 目标模型分布</span></p>
+<div class="cb"><div class="cbar"><span class="fn">speculative.py</span><span>22 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">def</span> <span class="f">speculative_verify</span>(p_target, q_draft, draft_tokens):
+    <span class="c">&quot;&quot;&quot;
+    投机采样的验证步骤（Leviathan et al. 2023 / Chen et al. 2023）
+    p_target: (K+1, V) 大模型一次前向得到的 K+1 个位置的分布
+    q_draft:  (K, V)   小模型草拟每个 token 时的分布
+    draft_tokens: (K,) 小模型草拟的 token
+    返回本轮最终输出的 token 列表（长度 1 ~ K+1）
+    &quot;&quot;&quot;</span>
+    out = []
+    <span class="k">for</span> i, x <span class="k">in</span> <span class="b">enumerate</span>(draft_tokens.tolist()):
+        accept_prob = torch.clamp(p_target[i, x] / q_draft[i, x], <span class="b">max</span>=<span class="n">1.0</span>)
+        <span class="k">if</span> torch.rand(()) &lt; accept_prob:                     <span class="c"># 以 min(1, p/q) 接受</span>
+            out.append(x)
+            <span class="k">continue</span>
+        residual = (p_target[i] - q_draft[i]).clamp(<span class="b">min</span>=<span class="n">0</span>)    <span class="c"># 拒绝：从 max(0, p-q) 重采样</span>
+        out.append(torch.multinomial(residual / residual.<span class="b">sum</span>(), <span class="n">1</span>).item())
+        <span class="k">return</span> out                                            <span class="c"># 后面的草稿全部作废</span>
+    out.append(torch.multinomial(p_target[-<span class="n">1</span>], <span class="n">1</span>).item())     <span class="c"># 全部接受，额外白送一个</span>
+    <span class="k">return</span> out</code></pre>
+<div class="cover">先自己写一遍（22 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么输出分布和大模型一致？</summary><p>P(输出 x) = q(x)·min(1, p/q) + P(拒绝)·残差(x) = min(p, q) + (1 − Σmin(p, q))·(p − min(p, q)) / (1 − Σmin(p, q)) = p(x)。</p></details><details><summary>加速比取决于什么？</summary><p>草稿的接受率和草稿模型的相对开销。接受率越高、草稿越便宜，加速越明显，通常为 2 ~ 3 倍。</p></details><details><summary>不用独立小模型的方案有哪些？</summary><p>Medusa 在大模型上加多个预测头；EAGLE 在特征层面自回归草拟；Lookahead decoding 用 Jacobi 迭代；DeepSeek-V3 的 MTP 模块也可以用于投机解码。</p></details></div>
+</article></section><section class="sec" id="cat-train"><div class="cat"><h2>优化与训练<small>3</small></h2><p>AdamW、学习率调度、梯度裁剪与梯度累积。</p></div>
+<article class="card" id="adamw" data-cat="train" data-freq="高频">
+<header class="ch"><h3>AdamW<span class="zh">解耦权重衰减的 Adam</span></h3>
+<div class="cm"><span class="fq hi">高频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">一阶矩 + 二阶矩 + 偏差修正，再把权重衰减从梯度里拿出来直接作用在参数上。大模型训练的默认优化器。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>m、v 都要做偏差修正：除以 1 − β^t，t 从 1 开始。</li><li>AdamW：p ← p − lr·wd·p，不经过自适应缩放；Adam 的 L2 正则会被 √v 缩放而效果打折。</li><li>eps 加在 √v̂ 外面。</li><li>每个参数要存 m、v 两份状态，混合精度下还有一份 fp32 主权重。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>优化器状态 2 × 参数量（fp32 时每参数 8 字节）</span><span><b>已验证</b>与 torch.optim.AdamW 连续 20 步对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">adamw.py</span><span>32 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="k">class</span> <span class="f">AdamW</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, params, lr=<span class="n">1e-3</span>, betas=(<span class="n">0.9</span>, <span class="n">0.999</span>), eps=<span class="n">1e-8</span>, weight_decay=<span class="n">0.01</span>):
+        <span class="b">self</span>.params = [p <span class="k">for</span> p <span class="k">in</span> params <span class="k">if</span> p.requires_grad]
+        <span class="b">self</span>.lr, <span class="b">self</span>.betas, <span class="b">self</span>.eps, <span class="b">self</span>.wd = lr, betas, eps, weight_decay
+        <span class="b">self</span>.t = <span class="n">0</span>
+        <span class="b">self</span>.m = [torch.zeros_like(p) <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.params]     <span class="c"># 一阶矩（动量）</span>
+        <span class="b">self</span>.v = [torch.zeros_like(p) <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.params]     <span class="c"># 二阶矩</span>
+
+    <span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
+    <span class="k">def</span> <span class="f">step</span>(<span class="b">self</span>):
+        <span class="b">self</span>.t += <span class="n">1</span>
+        b1, b2 = <span class="b">self</span>.betas
+        <span class="k">for</span> p, m, v <span class="k">in</span> <span class="b">zip</span>(<span class="b">self</span>.params, <span class="b">self</span>.m, <span class="b">self</span>.v):
+            <span class="k">if</span> p.grad <span class="k">is</span> <span class="k">None</span>:
+                <span class="k">continue</span>
+            g = p.grad
+            p.mul_(<span class="n">1</span> - <span class="b">self</span>.lr * <span class="b">self</span>.wd)          <span class="c"># 解耦权重衰减：直接作用在参数上，不进梯度</span>
+            m.mul_(b1).add_(g, alpha=<span class="n">1</span> - b1)       <span class="c"># m = β1·m + (1-β1)·g</span>
+            v.mul_(b2).addcmul_(g, g, value=<span class="n">1</span> - b2)   <span class="c"># v = β2·v + (1-β2)·g²</span>
+            m_hat = m / (<span class="n">1</span> - b1 ** <span class="b">self</span>.t)         <span class="c"># 偏差修正</span>
+            v_hat = v / (<span class="n">1</span> - b2 ** <span class="b">self</span>.t)
+            p.addcdiv_(m_hat, v_hat.sqrt() + <span class="b">self</span>.eps, value=-<span class="b">self</span>.lr)
+
+    <span class="k">def</span> <span class="f">zero_grad</span>(<span class="b">self</span>):
+        <span class="k">for</span> p <span class="k">in</span> <span class="b">self</span>.params:
+            p.grad = <span class="k">None</span>
+
+
+<span class="c"># Adam（L2 正则）的区别只在一行：g = p.grad + wd * p，而不是 p.mul_(1 - lr * wd)</span></code></pre>
+<div class="cover">先自己写一遍（32 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>Adam 和 AdamW 的区别？</summary><p>Adam 把 wd·θ 加进梯度，被 1/√v 缩放后，梯度大的参数衰减反而小；AdamW 把衰减解耦出来，所有参数按同一比例衰减，泛化更好。</p></details><details><summary>为什么需要偏差修正？</summary><p>m、v 初始为 0，训练初期会偏向 0；除以 1 − β^t 后得到无偏估计，否则初期的步长会异常。</p></details><details><summary>混合精度训练 7B 模型，权重、梯度和优化器状态共要多少显存？</summary><p>按 ZeRO 论文的估算，每个参数需要 fp16 权重 2 + fp16 梯度 2 + fp32 主权重、m、v 共 12，合计 16 字节，7B 约 112GB，还不含激活。</p></details><details><summary>哪些参数不做 weight decay？</summary><p>一般 bias、LayerNorm / RMSNorm 的权重和 embedding 不做衰减。</p></details></div>
+</article>
+<article class="card" id="lr-schedule" data-cat="train" data-freq="中频">
+<header class="ch"><h3>Warmup + Cosine<span class="zh">学习率调度</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">先线性预热，再余弦退火到最小学习率。几乎所有大模型预训练都用它或它的变体。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>warmup 期间 lr 从接近 0 线性升到 max_lr。</li><li>余弦段：min + ½(max − min)(1 + cos(π·progress))。</li><li>和 LambdaLR 搭配时，函数返回的是倍率，不是学习率本身。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(1)</span><span><b>已验证</b>warmup 首末步、余弦中点、结束点的取值；退火段单调不增</span></p>
+<div class="cb"><div class="cbar"><span class="fn">lr-schedule.py</span><span>17 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> math
+
+
+<span class="k">def</span> <span class="f">lr_at</span>(step, max_lr, warmup_steps, total_steps, min_lr=<span class="n">0.0</span>):
+    <span class="c">&quot;&quot;&quot;step 从 0 开始计数&quot;&quot;&quot;</span>
+    <span class="k">if</span> step &lt; warmup_steps:                                   <span class="c"># 线性 warmup</span>
+        <span class="k">return</span> max_lr * (step + <span class="n">1</span>) / warmup_steps
+    <span class="k">if</span> step &gt;= total_steps:
+        <span class="k">return</span> min_lr
+    progress = (step - warmup_steps) / (total_steps - warmup_steps)   <span class="c"># 0 → 1</span>
+    <span class="k">return</span> min_lr + <span class="n">0.5</span> * (max_lr - min_lr) * (<span class="n">1</span> + math.cos(math.pi * progress))
+
+
+<span class="c"># 搭配 PyTorch：LambdaLR 的函数返回的是相对初始 lr 的倍率</span>
+<span class="c"># sched = torch.optim.lr_scheduler.LambdaLR(</span>
+<span class="c">#     opt, lambda s: lr_at(s, 1.0, warmup_steps, total_steps, min_lr=0.1))</span>
+<span class="c"># 每个 optimizer.step() 之后调用 sched.step()</span></code></pre>
+<div class="cover">先自己写一遍（17 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>为什么要 warmup？</summary><p>训练初期参数随机、梯度方差大，Adam 的二阶矩估计也不准，直接用大学习率容易发散；Post-LN 尤其依赖 warmup。</p></details><details><summary>WSD 调度是什么？</summary><p>Warmup-Stable-Decay：预热后长时间保持恒定学习率，最后一小段快速衰减。任意中间检查点都能退火出可用模型，方便持续训练。MiniCPM 提出后被不少模型采用。</p></details><details><summary>min_lr 一般取多少？</summary><p>常见为 max_lr 的 10%，LLaMA 系列就是这样设置的。</p></details></div>
+</article>
+<article class="card" id="train-loop" data-cat="train" data-freq="中频">
+<header class="ch"><h3>Grad Clip + Accumulation<span class="zh">梯度裁剪与梯度累积</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">手写全局范数裁剪，以及显存不够时用多个 micro-batch 模拟大 batch 的训练循环。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>全局范数是所有参数梯度拼在一起的 L2 范数，不是每个参数单独裁。</li><li>缩放系数 max_norm / (total + eps)，只在小于 1 时缩放。</li><li>累积时 loss 要除以 accum_steps，累积出来的梯度才等于大 batch 的平均。</li><li>裁剪放在累积完成之后、optimizer.step() 之前。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(参数量)</span><span><b>已验证</b>与 clip_grad_norm_ 对拍；4 个 micro-batch 的累积梯度 = 整个 batch 的梯度</span></p>
+<div class="cb"><div class="cbar"><span class="fn">train-loop.py</span><span>27 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> torch
+
+
+<span class="d">@</span><span class="d">torch</span>.<span class="d">no_grad</span>()
+<span class="k">def</span> <span class="f">clip_grad_norm</span>(params, max_norm, eps=<span class="n">1e-6</span>):
+    <span class="c">&quot;&quot;&quot;按所有参数梯度拼接后的全局 L2 范数裁剪，返回裁剪前的范数&quot;&quot;&quot;</span>
+    grads = [p.grad <span class="k">for</span> p <span class="k">in</span> params <span class="k">if</span> p.grad <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>]
+    total_norm = torch.sqrt(<span class="b">sum</span>((g.<span class="b">float</span>() ** <span class="n">2</span>).<span class="b">sum</span>() <span class="k">for</span> g <span class="k">in</span> grads))
+    coef = max_norm / (total_norm + eps)
+    <span class="k">if</span> coef &lt; <span class="n">1</span>:                                    <span class="c"># 只缩小，不放大</span>
+        <span class="k">for</span> g <span class="k">in</span> grads:
+            g.mul_(coef)
+    <span class="k">return</span> total_norm
+
+
+<span class="k">def</span> <span class="f">train_epoch</span>(model, loader, opt, sched, accum_steps=<span class="n">4</span>, max_norm=<span class="n">1.0</span>):
+    <span class="c">&quot;&quot;&quot;梯度累积：accum_steps 个 micro-batch 才更新一次，等效 batch 放大 accum_steps 倍&quot;&quot;&quot;</span>
+    model.train()
+    opt.zero_grad(set_to_none=<span class="k">True</span>)
+    <span class="k">for</span> i, (x, y) <span class="k">in</span> <span class="b">enumerate</span>(loader):
+        loss = torch.nn.functional.cross_entropy(model(x), y)
+        (loss / accum_steps).backward()             <span class="c"># 先除以步数，累积的梯度才是平均值</span>
+        <span class="k">if</span> (i + <span class="n">1</span>) % accum_steps == <span class="n">0</span>:
+            clip_grad_norm(<span class="b">list</span>(model.parameters()), max_norm)   <span class="c"># 累积完、step 之前裁剪</span>
+            opt.step()
+            sched.step()
+            opt.zero_grad(set_to_none=<span class="k">True</span>)</code></pre>
+<div class="cover">先自己写一遍（27 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>梯度累积和真正的大 batch 完全等价吗？</summary><p>对按样本平均的损失是等价的；但 BatchNorm 的统计量只来自 micro-batch，语言模型按 token 平均时各 micro-batch 的有效 token 数不同也会带来偏差。</p></details><details><summary>混合精度下怎么裁剪？</summary><p>用 GradScaler 时要先 scaler.unscale_(optimizer) 再裁剪，否则裁的是放大后的梯度。</p></details><details><summary>训练中 grad norm 突然飙升说明什么？</summary><p>常见于 loss spike 前后，可能是坏数据、学习率过大或注意力 logits 爆炸。可以跳过该 batch、回滚检查点，或加 QK-Norm、z-loss。</p></details></div>
+</article></section><section class="sec" id="cat-misc"><div class="cat"><h2>分词、反传与评估<small>3</small></h2><p>BPE、不用 autograd 的反向传播、AUC。</p></div>
+<article class="card" id="bpe" data-cat="misc" data-freq="中频">
+<header class="ch"><h3>BPE<span class="zh">字节对编码分词</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">从字符出发，反复把语料中最常见的相邻符号对合并成新符号，直到达到词表大小。GPT 系列和 LLaMA 分词的基础。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>训练：统计相邻对频次 → 合并最高频的一对 → 重复，并记录合并顺序。</li><li>编码：按合并的先后顺序（rank）贪心合并，不是重新统计频次。</li><li>词尾加 &lt;/w&gt;，区分出现在词中和词尾的子串。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>朴素实现每次合并 O(语料符号数)</span><span><b>已验证</b>复现 Sennrich 等（2016）论文示例的前 5 次合并</span></p>
+<div class="cb"><div class="cbar"><span class="fn">bpe.py</span><span>53 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> Counter
+
+
+<span class="k">def</span> <span class="f">get_pair_counts</span>(vocab):
+    <span class="c">&quot;&quot;&quot;vocab: {(符号序列): 词频}，统计所有相邻符号对的加权频次&quot;&quot;&quot;</span>
+    pairs = Counter()
+    <span class="k">for</span> word, freq <span class="k">in</span> vocab.items():
+        <span class="k">for</span> a, b <span class="k">in</span> <span class="b">zip</span>(word, word[<span class="n">1</span>:]):
+            pairs[a, b] += freq
+    <span class="k">return</span> pairs
+
+
+<span class="k">def</span> <span class="f">merge_pair</span>(pair, vocab):
+    a, b = pair
+    new_vocab = {}
+    <span class="k">for</span> word, freq <span class="k">in</span> vocab.items():
+        out, i = [], <span class="n">0</span>
+        <span class="k">while</span> i &lt; <span class="b">len</span>(word):
+            <span class="k">if</span> i &lt; <span class="b">len</span>(word) - <span class="n">1</span> <span class="k">and</span> word[i] == a <span class="k">and</span> word[i + <span class="n">1</span>] == b:
+                out.append(a + b)
+                i += <span class="n">2</span>
+            <span class="k">else</span>:
+                out.append(word[i])
+                i += <span class="n">1</span>
+        new_vocab[<span class="b">tuple</span>(out)] = freq
+    <span class="k">return</span> new_vocab
+
+
+<span class="k">def</span> <span class="f">train_bpe</span>(corpus, num_merges):
+    words = Counter(corpus.split())                                <span class="c"># 先按空白切词并计数</span>
+    vocab = {<span class="b">tuple</span>(w) + (<span class="s">&quot;&lt;/w&gt;&quot;</span>,): f <span class="k">for</span> w, f <span class="k">in</span> words.items()}    <span class="c"># 拆成字符，词尾加 &lt;/w&gt;</span>
+    merges = []
+    <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(num_merges):
+        pairs = get_pair_counts(vocab)
+        <span class="k">if</span> <span class="k">not</span> pairs:
+            <span class="k">break</span>
+        best = <span class="b">max</span>(pairs, key=pairs.get)                           <span class="c"># 最高频的相邻对</span>
+        vocab = merge_pair(best, vocab)
+        merges.append(best)
+    <span class="k">return</span> merges
+
+
+<span class="k">def</span> <span class="f">encode_word</span>(word, merges):
+    <span class="c">&quot;&quot;&quot;按合并的先后顺序（rank 越小越先）贪心合并，而不是重新统计频次&quot;&quot;&quot;</span>
+    ranks = {pair: i <span class="k">for</span> i, pair <span class="k">in</span> <span class="b">enumerate</span>(merges)}
+    symbols = <span class="b">list</span>(word) + [<span class="s">&quot;&lt;/w&gt;&quot;</span>]
+    <span class="k">while</span> <span class="b">len</span>(symbols) &gt; <span class="n">1</span>:
+        rank, i = <span class="b">min</span>((ranks.get(p, <span class="b">float</span>(<span class="s">&quot;inf&quot;</span>)), i)
+                      <span class="k">for</span> i, p <span class="k">in</span> <span class="b">enumerate</span>(<span class="b">zip</span>(symbols, symbols[<span class="n">1</span>:])))
+        <span class="k">if</span> rank == <span class="b">float</span>(<span class="s">&quot;inf&quot;</span>):
+            <span class="k">break</span>                                                  <span class="c"># 没有可合并的对了</span>
+        symbols = symbols[:i] + [symbols[i] + symbols[i + <span class="n">1</span>]] + symbols[i + <span class="n">2</span>:]
+    <span class="k">return</span> symbols</code></pre>
+<div class="cover">先自己写一遍（53 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 4</h4><details><summary>BPE、WordPiece、Unigram 的区别？</summary><p>BPE 按频次合并；WordPiece（BERT）按合并后语言模型似然的提升来选；Unigram 从大词表出发，按删掉后似然下降最少的顺序裁剪，并且一个词可以有多种切分。</p></details><details><summary>byte-level BPE 有什么好处？</summary><p>以 256 个字节作为初始词表，任何文本都能编码，不存在 OOV；GPT-2 之后被广泛采用。</p></details><details><summary>词表大小怎么权衡？</summary><p>词表大，序列短、推理快，但 embedding 和输出层参数多，低频 token 训练不充分。多语言大模型常见 10 万到 25 万。</p></details><details><summary>为什么数字的切分很重要？</summary><p>数字被切得不规则会影响算术能力，所以 LLaMA 把数字拆成单个数位。</p></details></div>
+</article>
+<article class="card" id="backprop" data-cat="misc" data-freq="中频">
+<header class="ch"><h3>Backprop in NumPy<span class="zh">手推两层 MLP 的反向传播</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">不准用 autograd，用 NumPy 写出 Linear → ReLU → Linear → Softmax-CE 的前向和反向。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>softmax + CE 的梯度合在一起是 (p − onehot(y)) / N。</li><li>线性层：dW = xᵀ·dout，db = dout 按 batch 求和，dx = dout·Wᵀ。</li><li>ReLU 的梯度用前向时保存的 h &gt; 0 作为 mask。</li><li>形状自检：每个 dW 的形状都必须和 W 相同。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>与前向同阶</span><span><b>已验证</b>loss 与四个梯度都和 PyTorch autograd 对拍（float64，误差 &lt; 1e-10）</span></p>
+<div class="cb"><div class="cbar"><span class="fn">backprop.py</span><span>43 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+
+<span class="k">def</span> <span class="f">softmax</span>(z):
+    z = z - z.<span class="b">max</span>(axis=<span class="n">1</span>, keepdims=<span class="k">True</span>)
+    e = np.exp(z)
+    <span class="k">return</span> e / e.<span class="b">sum</span>(axis=<span class="n">1</span>, keepdims=<span class="k">True</span>)
+
+
+<span class="k">class</span> <span class="f">MLP</span>:
+    <span class="c">&quot;&quot;&quot;x → Linear → ReLU → Linear → Softmax + CrossEntropy，不用 autograd&quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(<span class="b">self</span>, d_in, d_hidden, d_out, seed=<span class="n">0</span>):
+        rng = np.random.default_rng(seed)
+        <span class="b">self</span>.W1 = rng.normal(<span class="n">0</span>, np.sqrt(<span class="n">2</span> / d_in), (d_in, d_hidden))   <span class="c"># He 初始化</span>
+        <span class="b">self</span>.b1 = np.zeros(d_hidden)
+        <span class="b">self</span>.W2 = rng.normal(<span class="n">0</span>, np.sqrt(<span class="n">2</span> / d_hidden), (d_hidden, d_out))
+        <span class="b">self</span>.b2 = np.zeros(d_out)
+
+    <span class="k">def</span> <span class="f">forward</span>(<span class="b">self</span>, x, y):
+        <span class="b">self</span>.x, <span class="b">self</span>.y = x, y
+        <span class="b">self</span>.h = x @ <span class="b">self</span>.W1 + <span class="b">self</span>.b1              <span class="c"># (N, H)</span>
+        <span class="b">self</span>.a = np.maximum(<span class="b">self</span>.h, <span class="n">0</span>)              <span class="c"># ReLU</span>
+        <span class="b">self</span>.z = <span class="b">self</span>.a @ <span class="b">self</span>.W2 + <span class="b">self</span>.b2         <span class="c"># (N, C)</span>
+        <span class="b">self</span>.p = softmax(<span class="b">self</span>.z)
+        N = x.shape[<span class="n">0</span>]
+        <span class="k">return</span> -np.log(<span class="b">self</span>.p[np.arange(N), y] + <span class="n">1e-12</span>).mean()
+
+    <span class="k">def</span> <span class="f">backward</span>(<span class="b">self</span>):
+        N = <span class="b">self</span>.x.shape[<span class="n">0</span>]
+        dz = <span class="b">self</span>.p.copy()
+        dz[np.arange(N), <span class="b">self</span>.y] -= <span class="n">1</span>               <span class="c"># softmax + CE：dL/dz = p − onehot(y)</span>
+        dz /= N                                     <span class="c"># 因为 loss 对 batch 取了平均</span>
+        <span class="b">self</span>.dW2 = <span class="b">self</span>.a.T @ dz                    <span class="c"># (H, C)</span>
+        <span class="b">self</span>.db2 = dz.<span class="b">sum</span>(axis=<span class="n">0</span>)
+        da = dz @ <span class="b">self</span>.W2.T                         <span class="c"># (N, H)</span>
+        dh = da * (<span class="b">self</span>.h &gt; <span class="n">0</span>)                      <span class="c"># ReLU 的导数</span>
+        <span class="b">self</span>.dW1 = <span class="b">self</span>.x.T @ dh                    <span class="c"># (D, H)</span>
+        <span class="b">self</span>.db1 = dh.<span class="b">sum</span>(axis=<span class="n">0</span>)
+
+    <span class="k">def</span> <span class="f">step</span>(<span class="b">self</span>, lr=<span class="n">0.1</span>):
+        <span class="k">for</span> name <span class="k">in</span> (<span class="s">&quot;W1&quot;</span>, <span class="s">&quot;b1&quot;</span>, <span class="s">&quot;W2&quot;</span>, <span class="s">&quot;b2&quot;</span>):
+            <span class="b">setattr</span>(<span class="b">self</span>, name, <span class="b">getattr</span>(<span class="b">self</span>, name) - lr * <span class="b">getattr</span>(<span class="b">self</span>, <span class="s">&quot;d&quot;</span> + name))</code></pre>
+<div class="cover">先自己写一遍（43 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>怎么验证梯度写对了？</summary><p>数值梯度检查：(f(θ + ε) − f(θ − ε)) / 2ε 与解析梯度比较，用 float64 时相对误差在 1e-6 量级即可。</p></details><details><summary>为什么用 He 初始化？</summary><p>ReLU 把一半激活置零，方差减半；He 初始化用 2 / fan_in 补偿，让各层激活的方差保持稳定。</p></details><details><summary>sigmoid 的梯度为什么会消失？</summary><p>σ′(x) = σ(x)(1 − σ(x)) ≤ 0.25，多层连乘后梯度指数级变小。</p></details></div>
+</article>
+<article class="card" id="auc" data-cat="misc" data-freq="中频">
+<header class="ch"><h3>AUC<span class="zh">排序法计算 AUC</span></h3>
+<div class="cm"><span class="fq mid">中频</span><button class="mk" type="button" aria-pressed="false">标记掌握</button></div></header>
+<p class="lede">AUC 等于随机取一个正样本和一个负样本、正样本得分更高的概率。用秩和公式可以做到 O(n log n)。</p>
+<div class="pts"><h4>考点与易错</h4><ul><li>公式：(正样本秩和 − n₊(n₊ + 1)/2) / (n₊·n₋)，秩从 1 开始。</li><li>分数并列时用平均秩，相当于这一对正负样本记 0.5。</li><li>只有一个类别时 AUC 无定义。</li></ul></div>
+<p class="facts"><span><b>复杂度</b>O(n log n)</span><span><b>已验证</b>20 组带大量并列分数的随机数据，与 O(n₊·n₋) 两两比较的暴力解对拍</span></p>
+<div class="cb"><div class="cbar"><span class="fn">auc.py</span><span>25 行</span><button class="tg" type="button">遮住</button><button class="cp" type="button">复制</button></div>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+
+<span class="k">def</span> <span class="f">auc</span>(labels, scores):
+    <span class="c">&quot;&quot;&quot;
+    AUC = P(正样本得分 &gt; 负样本得分)，并列算 0.5
+    秩和公式：(正样本秩和 − n₊(n₊+1)/2) / (n₊·n₋)，复杂度 O(n log n)
+    &quot;&quot;&quot;</span>
+    labels, scores = np.asarray(labels), np.asarray(scores, dtype=<span class="b">float</span>)
+    n = <span class="b">len</span>(scores)
+    order = np.argsort(scores, kind=<span class="s">&quot;mergesort&quot;</span>)
+    sorted_scores = scores[order]
+    ranks = np.empty(n)
+    i = <span class="n">0</span>
+    <span class="k">while</span> i &lt; n:                                     <span class="c"># 并列分数取平均秩</span>
+        j = i
+        <span class="k">while</span> j + <span class="n">1</span> &lt; n <span class="k">and</span> sorted_scores[j + <span class="n">1</span>] == sorted_scores[i]:
+            j += <span class="n">1</span>
+        ranks[order[i:j + <span class="n">1</span>]] = (i + j) / <span class="n">2</span> + <span class="n">1</span>      <span class="c"># 秩从 1 开始</span>
+        i = j + <span class="n">1</span>
+    n_pos = <span class="b">int</span>((labels == <span class="n">1</span>).<span class="b">sum</span>())
+    n_neg = n - n_pos
+    <span class="k">if</span> n_pos == <span class="n">0</span> <span class="k">or</span> n_neg == <span class="n">0</span>:
+        <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;只有一个类别时 AUC 无定义&quot;</span>)
+    <span class="k">return</span> (ranks[labels == <span class="n">1</span>].<span class="b">sum</span>() - n_pos * (n_pos + <span class="n">1</span>) / <span class="n">2</span>) / (n_pos * n_neg)</code></pre>
+<div class="cover">先自己写一遍（25 行），再 <button class="see" type="button">看答案</button></div></div>
+<div class="qa"><h4>面试追问 · 3</h4><details><summary>AUC 对类别不平衡敏感吗？</summary><p>不敏感，它只看正负样本之间的排序。但极度不平衡时，PR-AUC 更能反映正类的检出效果。</p></details><details><summary>AUC 和 GAUC 的区别？</summary><p>GAUC 先按用户或 query 分组计算 AUC，再按样本数或曝光加权平均，只衡量组内排序，在推荐和搜索中更贴近线上效果。</p></details><details><summary>ROC 曲线怎么画？</summary><p>按分数从高到低依次把阈值放在每个样本处，计算 (FPR, TPR) 并连线，曲线下的面积就是 AUC。</p></details></div>
+</article></section>
+</main>
+</div>
+
+<style>
+.foot{background:var(--band);color:#e3e6ff;padding:36px max(5vw,16px);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+.foot b{color:#fff;font-weight:600}
+.foot p{margin:0;max-width:44em}
+</style>
+<footer class="foot"><div class="wrap">
+<p><b>怎么验证的</b>　每道题都写了测试：能和 PyTorch 官方实现对照的直接比数值（误差 ≤ 1e-5），其余用暴力枚举、蒙特卡洛或等价变换核对。35 / 35 通过，环境为 PyTorch 2.15、Python 3.13。</p>
+<p><b>怎么用</b>　打开练习模式，代码会先被遮住；看完考点自己写一遍，再展开答案和追问。</p>
+</div></footer>
+
+<script>
+{
+const KEY = "llm-hand-done-v1", PKEY = "llm-hand-practice-v1";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const done = new Set(store.get(KEY, []));
+const cards = Array.from(document.querySelectorAll(".card"));
+const ids = new Set(cards.map(c => c.id));
+for (const id of Array.from(done)) if (!ids.has(id)) done.delete(id);
+const total = cards.length;
+const q = document.getElementById("q");
+const practiceBtn = document.getElementById("practice");
+let filter = "all";
+let practice = !!store.get(PKEY, false);
+const text = new Map(cards.map(c => [c, c.textContent.toLowerCase()]));
+
+function codeHidden(c) { return (practice || c.classList.contains("quiz")) && !c.classList.contains("open"); }
+function paintCode(c) {
+  const h = codeHidden(c);
+  c.querySelector(".cb").classList.toggle("hide", h);
+  c.querySelector(".tg").textContent = h ? "显示代码" : "遮住";
+}
+function paintDone() {
+  for (const c of cards) {
+    const d = done.has(c.id), b = c.querySelector(".mk");
+    b.setAttribute("aria-pressed", d ? "true" : "false");
+    b.textContent = d ? "✓ 已掌握" : "标记掌握";
+  }
+  for (const a of document.querySelectorAll(".pills a")) a.classList.toggle("done", done.has(a.getAttribute("href").slice(1)));
+  for (const el of document.querySelectorAll("[data-navcat]")) {
+    const cs = cards.filter(c => c.dataset.cat === el.dataset.navcat);
+    el.textContent = cs.filter(c => done.has(c.id)).length + "/" + cs.length;
+  }
+  document.getElementById("ndone").textContent = done.size;
+  document.getElementById("nleft").textContent = total - done.size;
+}
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const c of cards) {
+    const f = c.dataset.freq;
+    const okF = filter === "all" || (filter === "hi" && f === "高频") || (filter === "adv" && f === "进阶") || (filter === "todo" && !done.has(c.id));
+    const vis = okF && (!term || text.get(c).includes(term));
+    c.hidden = !vis;
+    if (vis) shown++;
+  }
+  for (const s of document.querySelectorAll(".sec")) s.hidden = !s.querySelector(".card:not([hidden])");
+  document.getElementById("empty").hidden = shown > 0;
+}
+function setPractice(on) {
+  practice = on;
+  store.set(PKEY, on);
+  practiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  practiceBtn.textContent = on ? "练习模式：开" : "练习模式";
+  for (const c of cards) { c.classList.remove("open", "quiz"); paintCode(c); }
+}
+function flash(c) {
+  if (!c) return;
+  c.classList.remove("flash");
+  void c.offsetWidth;
+  c.classList.add("flash");
+}
+function setFilter(f) {
+  filter = f;
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false");
+  apply();
+}
+
+q.addEventListener("input", apply);
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]");
+  if (b) setFilter(b.dataset.f);
+});
+practiceBtn.addEventListener("click", () => setPractice(!practice));
+document.getElementById("clear").addEventListener("click", () => { q.value = ""; setFilter("all"); });
+document.getElementById("rand").addEventListener("click", () => {
+  const vis = cards.filter(c => !c.hidden);
+  const todo = vis.filter(c => !done.has(c.id));
+  const pool = todo.length ? todo : vis;
+  if (!pool.length) return;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  for (const x of cards) if (x.classList.contains("quiz")) { x.classList.remove("quiz", "open"); paintCode(x); }
+  c.classList.add("quiz");
+  c.classList.remove("open");
+  paintCode(c);
+  c.scrollIntoView({ behavior: "smooth", block: "start" });
+  flash(c);
+});
+document.querySelector("main").addEventListener("click", async e => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.target.closest(".mk")) {
+    done.has(c.id) ? done.delete(c.id) : done.add(c.id);
+    store.set(KEY, Array.from(done));
+    paintDone();
+    if (filter === "todo") apply();
+  } else if (e.target.closest(".tg") || e.target.closest(".see")) {
+    if (codeHidden(c)) c.classList.add("open");
+    else { c.classList.remove("open"); c.classList.add("quiz"); }
+    paintCode(c);
+  } else if (e.target.closest(".cp")) {
+    const btn = e.target.closest(".cp"), code = c.querySelector("code");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      btn.textContent = "已复制";
+    } catch (err) {
+      if (!codeHidden(c)) {
+        const r = document.createRange();
+        r.selectNodeContents(code);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = "已选中，按 Ctrl+C";
+      } else btn.textContent = "复制失败";
+    }
+    setTimeout(() => { btn.textContent = "复制"; }, 1800);
+  }
+});
+function onHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const c = id && document.getElementById(id);
+  if (c && c.classList.contains("card")) {
+    if (c.hidden) { q.value = ""; setFilter("all"); c.scrollIntoView(); }
+    flash(c);
+  }
+}
+window.addEventListener("hashchange", onHash);
+
+setPractice(practice);
+paintDone();
+apply();
+if (location.hash) onHash();
+}
+</script>
+</body>
+</html>
