@@ -8,6 +8,16 @@ Self-Attention 的从零实现，外加两套面试刷题网页：大模型 / NL
 | [`llm-hand-coding/`](llm-hand-coding/) | 大模型手撕题网页：35 道题，PyTorch 实现 |
 | [`leetcode-hot100/`](leetcode-hot100/) | LeetCode 热题 100 网页：100 道题加 12 道补充题，Python 题解 |
 
+## 在线访问
+
+两个网页通过 GitHub Pages 发布，手机、平板、电脑联网即可打开：
+
+- 入口：https://sijiacui.github.io/Attention/
+- 大模型手撕题：https://sijiacui.github.io/Attention/llm-hand-coding/
+- LeetCode 热题 100：https://sijiacui.github.io/Attention/leetcode-hot100/
+
+Pages 从 `main` 分支的根目录发布，推送到 `main` 后约一分钟自动更新。
+
 ## attention.py
 
 ```bash
@@ -45,7 +55,7 @@ LLM / NLP 算法岗面试常见的 35 道手写代码题，分为 9 类：
 
 ## 查看网页
 
-两个目录下的 `index.html` 都是生成好的单文件页面，下载后用浏览器直接打开即可。GitHub 的文件页面只显示 HTML 源码；想在线浏览，可以在仓库的 Settings → Pages 中开启 GitHub Pages。
+除了上面的在线地址，两个目录下的 `index.html` 都是生成好的单文件页面，下载后用浏览器直接打开也可以离线使用。
 
 两个页面都支持搜索、按难度或频率筛选、练习模式（先遮住代码）、随机抽题和掌握进度标记。进度只保存在当前浏览器里。
 

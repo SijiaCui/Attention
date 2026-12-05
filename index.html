@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面试手撕题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@700&family=Spectral:wght@600&display=swap">
+<style>
+/* VOICE  quiet index for two study pages; same family as both pages
+   IDEA   the cover of a two-volume workbook
+   PICTURE two large volume cards, each with its own figure
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 band; night #0d0e18
+   TYPE   Noto Serif SC / Spectral display, Inter + system CJK text
+   LAYOUT blue band with title, two cards side by side; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b6074,#9da1b7);--rule:light-dark(#e1e3ec,#262a3f);--blue:light-dark(#1d2bd8,#929cff);--band:light-dark(#1d2bd8,#151c84);--soft:light-dark(#eceefe,#191c38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding:clamp(36px,6vw,72px) max(5vw,16px) clamp(84px,10vw,120px)}
+h1{font:700 clamp(36px,5vw,52px)/1.05 "Noto Serif SC","Songti SC",serif;letter-spacing:-.02em;margin:0}
+.top p{margin:14px 0 0;max-width:34em;color:#e3e6ff}
+main{flex:1;padding:0 max(5vw,16px) 48px}
+.vols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:clamp(-84px,-8vw,-60px)}
+.vol{display:flex;flex-direction:column;gap:14px;padding:28px;border:1px solid var(--rule);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none;box-shadow:0 1px 0 var(--rule);transition:border-color .15s,transform .15s}
+.vol:hover{border-color:var(--blue);transform:translateY(-2px)}
+.vol:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.fig{display:flex;align-items:baseline;gap:10px}
+.fig b{font:600 clamp(48px,6vw,64px)/1 Spectral,serif;color:var(--blue)}
+.fig span{color:var(--mute);font-size:15px}
+.vol h2{font:700 clamp(22px,2.6vw,26px)/1.25 "Noto Serif SC","Songti SC",serif;margin:0}
+.vol p{margin:0;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.go{margin-top:auto;font-weight:600;color:var(--blue)}
+.note{margin:28px 0 0;font-size:14px;color:var(--mute)}
+.note a{color:var(--blue)}
+@media (max-width:700px){.vols{grid-template-columns:minmax(0,1fr)}.vol{padding:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>面试手撕题</h1>
+<p>两套刷题网页：大模型 / NLP 算法岗的手写代码题，以及 LeetCode 热题 100。每道题都附有可运行的代码，并经过测试验证。</p>
+</div></header>
+<main><div class="wrap">
+<div class="vols">
+<a class="vol" href="llm-hand-coding/">
+<div class="fig"><b>35</b><span>道题 · 9 类 · PyTorch</span></div>
+<h2>大模型手撕题</h2>
+<p>注意力、位置编码、归一化、Transformer、损失函数、对齐、解码与训练，每题含考点、易错点、复杂度和面试追问。</p>
+<ul class="tags"><li>MHA / GQA / MLA</li><li>RoPE</li><li>RMSNorm</li><li>DPO / GRPO</li><li>LoRA</li></ul>
+<span class="go">打开 →</span>
+</a>
+<a class="vol" href="leetcode-hot100/">
+<div class="fig"><b>112</b><span>道题 · 18 类 · Python</span></div>
+<h2>LeetCode 热题 100</h2>
+<p>热题 100 全部题目加 12 道常见补充题，每题含中英文题意与示例、思路、关键点、复杂度和题解。</p>
+<ul class="tags"><li>链表</li><li>二叉树</li><li>回溯</li><li>二分</li><li>动态规划</li></ul>
+<span class="go">打开 →</span>
+</a>
+</div>
+<p class="note">刷题进度只保存在当前设备的浏览器里。源码与测试见 <a href="https://github.com/SijiaCui/Attention">GitHub 仓库</a>。</p>
+</div></main>
+</body>
+</html>
