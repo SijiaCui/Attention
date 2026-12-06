@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%TITLE%</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+SC:wght@600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE  interview prep sheet for one job post: dense, ordered, calm; same family as the two study pages
+   IDEA   the job description taken apart, every line of it pointing at what to study
+   PICTURE the JD laid out in three columns (directions, challenges, requirements); each line carries pills to its modules, which fill in as their questions are mastered
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 band, cool grey; night #0d0e18
+   TYPE   Noto Serif SC / Spectral display, Inter + system CJK text, JetBrains Mono code
+   LAYOUT laptop: blue band with title, figures and the three-column JD map, then sticky tools, side nav and question cards; phone: map stacks, nav becomes a scroll row */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b6074,#9da1b7);--rule:light-dark(#e1e3ec,#262a3f);--blue:light-dark(#1d2bd8,#929cff);--band:light-dark(#1d2bd8,#151c84);--soft:light-dark(#eceefe,#191c38);--code:light-dark(#f6f7fb,#12142a);--st:light-dark(#a1260d,#ffa088);--cm:light-dark(#6a6f84,#8c91aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(22px,3vw,36px) max(5vw,16px) clamp(24px,3vw,40px)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#d3d8ff;margin:0 0 clamp(18px,3vw,30px)}
+.crumb a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+.crumb a:hover{border-color:#fff}
+.head{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between}
+.co{display:inline-block;font:600 13px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border:1px solid rgba(255,255,255,.5);border-radius:999px;margin-bottom:14px}
+.top h1{font:700 clamp(32px,4.6vw,50px)/1.1 "Noto Serif SC","Songti SC",serif;letter-spacing:-.02em;margin:0;max-width:16em}
+.en{margin:10px 0 0;font:500 clamp(15px,1.6vw,17px)/1.4 Spectral,serif;color:#d3d8ff;max-width:40em}
+.sub{margin:16px 0 0;max-width:44em;color:#e3e6ff}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:#d3d8ff}
+.meta b{color:#fff;font-weight:600;margin-right:6px}
+.meta a{color:#fff}
+.stats{display:flex;gap:clamp(20px,3vw,40px);flex-wrap:wrap}
+.stat b{display:block;font:600 clamp(30px,3.6vw,42px)/1 Spectral,serif;white-space:nowrap}
+.stat>span{font-size:14px;color:#d3d8ff}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:34px;border-top:1px solid rgba(255,255,255,.35)}
+.col{padding:18px 22px 4px 0}
+.col+.col{padding-left:22px;border-left:1px solid rgba(255,255,255,.25)}
+.col h2{font:600 13px/1 Inter,"PingFang SC",sans-serif;letter-spacing:.08em;color:#d3d8ff;margin:0 0 14px}
+.line{margin:0 0 16px}
+.line p{margin:0 0 8px;font-size:15px;line-height:1.45;color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills a{color:#fff;text-decoration:none;font-size:13px;line-height:1.2;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);white-space:nowrap;transition:background .15s,color .15s}
+.pills a:hover{background:rgba(255,255,255,.25)}
+.pills a em{font-style:normal;opacity:.75;margin-left:5px;font-variant-numeric:tabular-nums}
+.pills a.done{background:#fff;color:var(--band);border-color:#fff}
+.pills a.done::before{content:"✓ "}
+.hint{margin:14px 0 0;font-size:14px;color:#d3d8ff}
+@media (max-width:899px){.map{grid-template-columns:minmax(0,1fr)}.col,.col+.col{padding:18px 0 2px;border-left:0}.col+.col{border-top:1px solid rgba(255,255,255,.25)}}
+</style>
+<header class="top">
+<div class="wrap">
+<nav class="crumb" aria-label="位置"><a href="../../">面试准备首页</a><span>/</span><a href="../">按 JD 准备</a><span>/</span><span>%COMPANY%</span></nav>
+<div class="head">
+<div>
+<span class="co">%COMPANY% · %TEAM%</span>
+<h1>%TITLE%</h1>
+<p class="en">%TITLE_EN%</p>
+<p class="sub">%LEDE%</p>
+<ul class="meta">
+<li><b>地点</b>%LOCATION%</li>
+<li><b>项目</b>%PROGRAM%</li>
+<li><b>职位编号</b>%CODE%</li>
+<li><a href="%URL%" target="_blank" rel="noopener">查看 JD 原文 ↗</a></li>
+</ul>
+</div>
+<div class="stats">
+<div class="stat"><b>%NQ%</b><span>道题 · %NMOD% 个模块</span></div>
+<div class="stat"><b>%NPAPER%</b><span>篇论文链接</span></div>
+<div class="stat"><b><span id="ndone">0</span>/%NQ%</b><span>已掌握</span></div>
+</div>
+</div>
+<div class="map" aria-label="JD 拆解：每条要求对应的模块">%MAP%</div>
+<p class="hint">这是把 JD 拆开后的样子：每条要求下面是对应的模块，点击跳转。一个模块的题全部标记掌握后，它会变成白色。</p>
+</div>
+</header>
+
+<style>
+.tools{padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+#q{flex:1 1 240px;height:44px;font-size:16px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q::placeholder{color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button,.btn{min-height:44px;padding:0 14px;border:0;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.seg em{font-style:normal;opacity:.75;margin-left:4px}
+.btn{border:1px solid var(--rule);border-radius:10px}
+.btn:hover,.seg button:hover{background:var(--soft)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[aria-pressed=true]:hover{background:var(--blue)}
+@media (min-width:900px){.tools{position:sticky;top:0;z-index:5}html{scroll-padding-top:86px}}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="搜索题目、答案或关键词，例如 语义 ID、logQ、GRPO" aria-label="搜索题目" autocomplete="off">
+<div class="seg" role="group" aria-label="筛选">
+<button type="button" data-f="all" aria-pressed="true">全部<em>%NQ%</em></button>
+<button type="button" data-f="hi" aria-pressed="false">高频<em>%NHI%</em></button>
+<button type="button" data-f="open" aria-pressed="false">设计与开放<em>%NOPEN%</em></button>
+<button type="button" data-f="code" aria-pressed="false">手撕<em>%NCODE%</em></button>
+<button type="button" data-f="todo" aria-pressed="false">未掌握<em id="nleft">%NQ%</em></button>
+</div>
+<button class="btn" id="expand" type="button" aria-pressed="false">展开全部答案</button>
+<button class="btn" id="rand" type="button">随机抽一题</button>
+</div></div>
+
+<style>
+.main{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:36px max(5vw,16px) 72px;box-sizing:content-box}
+.side{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow-y:auto}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;margin:0 -10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.side a:hover{background:var(--soft)}
+.side em{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.side p{font-size:13px;color:var(--mute);margin:18px 0 0}
+@media (max-width:999px){.main{grid-template-columns:minmax(0,1fr);gap:24px;box-sizing:border-box}.side{position:static;max-height:none}.side ul{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.side a{margin:0;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;white-space:nowrap}.side p{display:none}}
+.sec{margin-bottom:60px}
+.cat h2{font:700 clamp(26px,3vw,34px)/1.1 "Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0}
+.cat h2 small{font:600 18px/1 Spectral,serif;color:var(--blue);margin-left:10px}
+.cat>p{color:var(--mute);margin:8px 0 12px;max-width:46em}
+.jd{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none;font-size:13px}
+.jd li{padding:4px 10px;border-radius:999px;background:var(--soft)}
+.jd li:first-child{background:none;padding-left:0;color:var(--mute)}
+.know{border:1px solid var(--rule);border-radius:14px;padding:20px 22px;margin:0 0 26px}
+.know h3,.reads h3{font:600 14px/1.3 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin:0 0 12px}
+.kl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.kl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;align-content:start}
+.kl b{font-weight:600}
+.kl p{grid-column:2;margin:0;font-size:15px;color:var(--mute)}
+.lv{font-size:12px;line-height:1;padding:5px 7px;border-radius:6px;white-space:nowrap;border:1px solid var(--blue);color:var(--blue)}
+.lv.l3{background:var(--blue);color:var(--bg)}
+.lv.l1{border-color:var(--rule);color:var(--mute)}
+@media (max-width:760px){.kl{grid-template-columns:minmax(0,1fr)}.know{padding:16px}}
+.reads{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--rule)}
+.reads ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.reads li{font-size:15px}
+.reads a{font-weight:600;text-decoration:none}
+.reads a:hover{text-decoration:underline}
+.reads span{display:block;font-size:13px;color:var(--mute)}
+@media (max-width:760px){.reads ul{grid-template-columns:minmax(0,1fr)}}
+.rel{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.rel a{display:inline-block;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.rel a:hover{border-color:var(--blue);color:var(--blue)}
+.must{border:1px solid var(--rule);border-radius:16px;padding:24px;margin-bottom:56px;background:var(--soft)}
+.must h2{font:700 clamp(22px,2.6vw,28px)/1.2 "Noto Serif SC","Songti SC",serif;margin:0}
+.must>p{margin:6px 0 18px;color:var(--mute)}
+.must ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;counter-reset:m}
+.must li{counter-increment:m;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;align-content:start}
+.must li::before{content:counter(m);font:600 20px/1.2 Spectral,serif;color:var(--blue);grid-row:span 3}
+.must a{font-weight:600;text-decoration:none}
+.must a:hover{text-decoration:underline}
+.must small{font-size:13px;color:var(--mute)}
+.must li p{margin:0;font-size:15px}
+@media (max-width:760px){.must ol{grid-template-columns:minmax(0,1fr)}.must{padding:18px}}
+.card{border-top:1px solid var(--rule);padding:24px 12px 12px;margin:0 -12px;border-radius:4px}
+.card.flash{animation:fl 1.8s ease-out}
+@keyframes fl{0%,30%{background:var(--soft)}100%{background:transparent}}
+.ch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
+.ch h3{flex:1 1 30em;font:600 clamp(18px,2vw,21px)/1.45 Inter,"PingFang SC","Noto Sans SC",sans-serif;margin:0;display:flex;gap:12px}
+.no{font:600 17px/1.6 Spectral,serif;color:var(--blue);min-width:1.6em;font-variant-numeric:tabular-nums}
+.cm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fq,.kd{font-size:13px;line-height:1;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.fq{border:1px solid var(--blue);color:var(--blue)}
+.fq.hi{background:var(--blue);color:var(--bg)}
+.fq.adv{border-color:var(--mute);color:var(--mute)}
+.kd{background:var(--soft)}
+.mk{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:none;font-size:14px;cursor:pointer;white-space:nowrap}
+.mk:hover{background:var(--soft)}
+.mk[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.ans{margin:14px 0 6px 0;border:1px solid var(--rule);border-radius:12px}
+.ans>summary{cursor:pointer;list-style:none;padding:0 16px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--blue)}
+.ans>summary::-webkit-details-marker{display:none}
+.ans>summary::before{content:"+";font:600 18px/1 Inter,sans-serif;width:16px}
+.ans[open]>summary::before{content:"−"}
+.ans>summary span{font-weight:400;color:var(--mute);font-size:14px}
+.ans ul{margin:0;padding:0 18px 14px 36px;max-width:66em}
+.ans li{margin:6px 0}
+.ans li::marker{color:var(--blue)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px;color:var(--mute);margin:4px 18px 14px}
+.facts b{color:var(--ink);font-weight:600;margin-right:8px}
+.cb{margin:0 14px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--code);overflow:hidden}
+.cbar{display:flex;align-items:center;gap:6px;padding:0 6px 0 16px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.cbar .fn{font:600 13px/1 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar button{min-height:44px;padding:0 12px;border:0;background:none;font-size:13px;cursor:pointer;color:var(--blue);white-space:nowrap}
+.cbar button:hover{text-decoration:underline}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font:13px/1.62 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;tab-size:4}
+code .k{color:var(--blue)}
+code .s,code .n{color:var(--st)}
+code .c,code .d{color:var(--cm)}
+code .f{font-weight:600}
+code .b{color:var(--blue);opacity:.8}
+.qa{margin:10px 0 12px}
+.qa h4{font:600 14px/1.3 Inter,"PingFang SC","Noto Sans SC",sans-serif;color:var(--mute);margin:0 0 6px}
+.qa details{border-top:1px solid var(--rule)}
+.qa details:last-child{border-bottom:1px solid var(--rule)}
+.qa summary{cursor:pointer;list-style:none;position:relative;padding:11px 8px 11px 32px;font-weight:500}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"问";position:absolute;left:0;top:12px;width:22px;height:22px;border-radius:6px;background:var(--soft);color:var(--blue);font-size:12px;line-height:22px;text-align:center}
+.qa details[open] summary::before{content:"答";background:var(--blue);color:var(--bg)}
+.qa summary:hover{color:var(--blue)}
+.qa details p{margin:0 0 14px 32px;max-width:62em}
+.filtering .must,.filtering .know{display:none}
+#empty{padding:40px 0;color:var(--mute)}
+#empty button{min-height:44px;padding:0 16px;margin-left:8px;border:1px solid var(--rule);border-radius:10px;background:none;cursor:pointer}
+</style>
+<div class="main">
+<nav class="side" aria-label="模块">
+<ul><li><a href="#must"><span>先读这几篇</span><em>%NMUST%</em></a></li>%NAV%</ul>
+<p>进度只保存在当前浏览器里。</p>
+</nav>
+<main>
+<p id="empty" hidden>没有找到匹配的题目。<button type="button" id="clear">清空搜索与筛选</button></p>
+%MUST%
+%SECTIONS%
+</main>
+</div>
+
+<style>
+.foot{background:var(--band);color:#e3e6ff;padding:36px max(5vw,16px);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+.foot b{color:#fff;font-weight:600}
+.foot p{margin:0;flex:1 1 22em;max-width:44em}
+.foot a{color:#fff}
+</style>
+<footer class="foot"><div class="wrap">
+<p><b>内容从哪来</b>　JD 要点整理自 %ADDED% 抓取的职位页面；论文都链接到 arXiv 或官方页面，引用的数字均出自论文原文。参考答案是答题要点，不是标准答案，面试时用自己的话讲。</p>
+<p><b>怎么验证的</b>　手撕模块的 %NSNIP% 段代码都写了测试：与 sklearn、按公式逐项计算的暴力解或 PyTorch autograd 对拍，%NSNIP% / %NSNIP% 通过，环境为 Python 3.13、PyTorch 2.15。</p>
+<p><b>怎么用</b>　先看顶部的 JD 拆解和「先读这几篇」；每道题先自己口述一遍，再展开参考答案和追问。<a href="../">换一个 JD</a></p>
+</div></footer>
+
+<script>
+{
+const KEY = "%KEY%";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const done = new Set(store.get(KEY, []));
+const cards = Array.from(document.querySelectorAll(".card"));
+const ids = new Set(cards.map(c => c.id));
+for (const id of Array.from(done)) if (!ids.has(id)) done.delete(id);
+const total = cards.length;
+const q = document.getElementById("q");
+const main = document.querySelector("main");
+const expandBtn = document.getElementById("expand");
+let filter = "all";
+const text = new Map(cards.map(c => [c, c.textContent.toLowerCase()]));
+
+function modCards(m) { return cards.filter(c => c.dataset.mod === m); }
+function paintDone() {
+  for (const c of cards) {
+    const d = done.has(c.id), b = c.querySelector(".mk");
+    b.setAttribute("aria-pressed", d ? "true" : "false");
+    b.textContent = d ? "✓ 已掌握" : "标记掌握";
+  }
+  for (const el of document.querySelectorAll("[data-navmod]")) {
+    const cs = modCards(el.dataset.navmod), n = cs.filter(c => done.has(c.id)).length;
+    el.textContent = n + "/" + cs.length;
+    const a = el.closest(".pills a");
+    if (a) a.classList.toggle("done", cs.length > 0 && n === cs.length);
+  }
+  document.getElementById("ndone").textContent = done.size;
+  document.getElementById("nleft").textContent = total - done.size;
+}
+function match(c) {
+  const k = c.dataset.kind;
+  if (filter === "hi") return c.dataset.freq === "高频";
+  if (filter === "open") return k === "设计" || k === "开放";
+  if (filter === "code") return k === "手撕";
+  if (filter === "todo") return !done.has(c.id);
+  return true;
+}
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const c of cards) {
+    const vis = match(c) && (!term || text.get(c).includes(term));
+    c.hidden = !vis;
+    if (vis) shown++;
+  }
+  const narrowed = filter !== "all" || !!term;
+  main.classList.toggle("filtering", narrowed);
+  for (const s of document.querySelectorAll(".sec")) s.hidden = narrowed && !s.querySelector(".card:not([hidden])");
+  document.getElementById("empty").hidden = shown > 0;
+}
+function setFilter(f) {
+  filter = f;
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false");
+  apply();
+}
+function flash(c) {
+  c.classList.remove("flash");
+  void c.offsetWidth;
+  c.classList.add("flash");
+}
+
+q.addEventListener("input", apply);
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]");
+  if (b) setFilter(b.dataset.f);
+});
+document.getElementById("clear").addEventListener("click", () => { q.value = ""; setFilter("all"); });
+expandBtn.addEventListener("click", () => {
+  const open = expandBtn.getAttribute("aria-pressed") !== "true";
+  expandBtn.setAttribute("aria-pressed", open ? "true" : "false");
+  expandBtn.textContent = open ? "收起全部答案" : "展开全部答案";
+  for (const d of document.querySelectorAll(".ans")) d.open = open;
+});
+document.getElementById("rand").addEventListener("click", () => {
+  const vis = cards.filter(c => !c.hidden);
+  const todo = vis.filter(c => !done.has(c.id));
+  const pool = todo.length ? todo : vis;
+  if (!pool.length) return;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  c.querySelector(".ans").open = false;
+  for (const d of c.querySelectorAll(".qa details")) d.open = false;
+  c.scrollIntoView({ behavior: "smooth", block: "start" });
+  flash(c);
+});
+main.addEventListener("click", async e => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (e.target.closest(".mk")) {
+    done.has(c.id) ? done.delete(c.id) : done.add(c.id);
+    store.set(KEY, Array.from(done));
+    paintDone();
+    if (filter === "todo") apply();
+  } else if (e.target.closest(".cp")) {
+    const btn = e.target.closest(".cp"), code = c.querySelector("code");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      btn.textContent = "已复制";
+    } catch (err) {
+      const r = document.createRange();
+      r.selectNodeContents(code);
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      btn.textContent = "已选中，按 Ctrl+C";
+    }
+    setTimeout(() => { btn.textContent = "复制"; }, 1800);
+  }
+});
+function onHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  if (el.hidden || (el.closest(".sec") && el.closest(".sec").hidden)) { q.value = ""; setFilter("all"); el.scrollIntoView(); }
+  if (el.classList.contains("card")) flash(el);
+}
+window.addEventListener("hashchange", onHash);
+
+paintDone();
+apply();
+if (location.hash) onHash();
+}
+</script>
+</body>
+</html>
